@@ -873,6 +873,44 @@ GRANT SELECT ON public.profiles, public.system_settings, public.exercise_library
 GRANT INSERT ON public.notifications TO anon;
 GRANT ALL ON public.chat_rooms, public.chat_messages TO anon;
 
+-- ----------------------------------------------------------------------------
+-- 9. CATÁLOGO INICIAL DA BIBLIOTECA DE EXERCÍCIOS (27 EXERCÍCIOS / 9 MODALIDADES)
+-- ----------------------------------------------------------------------------
+INSERT INTO public.exercise_library (name, category, description)
+SELECT v.name, v.category, v.description
+FROM (VALUES
+  ('Agachamento Livre', 'Pernas', 'Pés afastados na largura dos ombros, tronco firme e descida controlada mantendo os joelhos alinhados com a ponta dos pés.'),
+  ('Leg Press 45°', 'Pernas', 'Apoie lombar e quadril totalmente no banco. Desça a plataforma de forma controlada sem tirar o quadril do encosto.'),
+  ('Cadeira Extensora', 'Pernas', 'Ajuste o eixo do aparelho ao alinhamento do joelho. Estenda completamente com contração de 1 segundo no topo.'),
+  ('Elevação Pélvica na Barra', 'Glúteo', 'Apoie a região inferior das escápulas no banco e eleve o quadril contraindo fortemente os glúteos no topo.'),
+  ('Agachamento Búlgaro', 'Glúteo', 'Pé de trás apoiado no banco e tronco levemente inclinado à frente para maior ênfase em glúteos.'),
+  ('Cadeira Abdutora', 'Glúteo', 'Mantenha o tronco estável, abra os joelhos controlando a fase excêntrica e evite impulsos com a lombar.'),
+  ('Supino Reto com Barra', 'Peito', 'Escápulas retraídas e pés firmes no chão. Desça a barra na linha média do peitoral com cotovelos em torno de 45°.'),
+  ('Supino Inclinado com Halteres', 'Peito', 'Banco entre 30° e 45°. Desça os halteres alongando bem a porção superior do peitoral e suba convergindo suavemente.'),
+  ('Crucifixo na Polia (Crossover)', 'Peito', 'Mantenha leve semiflexão fixa nos cotovelos, feche os braços à frente do peito e controle o retorno.'),
+  ('Puxada Aberta Frontal', 'Costas', 'Inicie deprimindo as escápulas e puxando os cotovelos em direção às costelas até a barra chegar próximo à clavícula.'),
+  ('Remada Curvada Pronada', 'Costas', 'Coluna neutra e abdômen contraído. Puxe a barra em direção ao umbigo espremendo as escápulas.'),
+  ('Remada Baixa Triângulo', 'Costas', 'Tronco ereto sem balançar. Puxe o triângulo até o abdômen aproximando as escápulas e alongue no retorno.'),
+  ('Desenvolvimento Militar com Halteres', 'Ombros', 'Core ativado e cotovelos levemente à frente do tronco. Empurre os halteres acima da cabeça sem arquear a lombar.'),
+  ('Elevação Lateral com Halteres', 'Ombros', 'Eleve lateralmente até a altura dos ombros conduzindo o movimento pelos cotovelos com descida lenta.'),
+  ('Crucifixo Inverso na Máquina', 'Ombros', 'Peito apoiado no encosto, abra os braços focando no deltoide posterior sem encolher os trapézios.'),
+  ('Rosca Direta Barra W', 'Braços', 'Cotovelos estabilizados ao lado do corpo. Flexione a barra até a contração máxima do bíceps e controle a descida.'),
+  ('Tríceps Corda na Polia', 'Braços', 'Cotovelos fixos junto ao tronco. Estenda completamente os antebraços afastando as pontas da corda no final.'),
+  ('Rosca Martelo com Halteres', 'Braços', 'Pegada neutra (palmas voltadas uma para a outra), trabalhando bíceps braquial e braquiorradial sem balanço.'),
+  ('Prancha Isométrica', 'Abdômen', 'Antebraços apoiados, glúteos e abdômen firmes mantendo cabeça, tronco e quadril em linha reta.'),
+  ('Abdominal Supra na Polia (Crunch)', 'Abdômen', 'Ajoelhado com corda atrás da cabeça, flexione a coluna torácica levando as costelas em direção ao quadril.'),
+  ('Elevação de Pernas Suspenso', 'Abdômen', 'Evite balanço do corpo; eleve os joelhos ou pernas estendidas realizando leve retroversão pélvica no topo.'),
+  ('Esteira Inclinada (Zona 2)', 'Cardio', 'Caminhada constante com inclinação moderada (6% a 10%) mantendo frequência cardíaca aeróbica estável.'),
+  ('Bicicleta Ergométrica HIIT', 'Cardio', 'Alterne tiros de alta intensidade (30s) com recuperação ativa leve (60s a 90s) conforme prescrição.'),
+  ('Remo Ergômetro', 'Cardio', 'Empurre primeiro com as pernas, incline levemente o tronco e finalize puxando o cabo ao esterno.'),
+  ('Mobilidade de Quadril 90/90', 'Outros', 'Sentado com ambos os joelhos a 90°, alterne a rotação interna e externa do quadril mantendo a coluna alongada.'),
+  ('Alongamento Torácico em Rotação', 'Outros', 'Em quatro apoios ou decúbito lateral, rotacione o tronco acompanhando a mão com o olhar.'),
+  ('Liberação Miofascial com Rolo', 'Outros', 'Deslize lentamente o rolo de espuma sobre quadríceps, glúteos e dorsais por 45 a 60 segundos por grupo muscular.')
+) AS v(name, category, description)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.exercise_library e WHERE lower(e.name) = lower(v.name)
+);
+
 -- Força atualização do cache da API do Supabase
 NOTIFY pgrst, 'reload schema';
 

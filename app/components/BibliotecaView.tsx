@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Plus, X, Video, FileText, Trash2, ArrowRight, Edit3, Upload, Link, Dumbbell, Activity, Trophy, Sparkles } from 'lucide-react';
 import { supabase } from '../utils/supabase';
+import { seedDefaultExerciseLibrary } from '../utils/exerciseCatalog';
 import { User } from '../types';
 import CustomAlertModal from './CustomAlertModal';
 
@@ -63,7 +64,30 @@ export default function BibliotecaView({ currentUser }: BibliotecaViewProps) {
   const [existingFileUrl, setExistingFileUrl] = useState<string | null>(null);
   
   const [saving, setSaving] = useState<boolean>(false);
+  const [seedingCatalog, setSeedingCatalog] = useState<boolean>(false);
   const [uploadProgress, setUploadProgress] = useState<string>('');
+
+  const isPrivilegedUser =
+    currentUser?.role === 'Desenvolvedor' || currentUser?.role === 'Administrador';
+
+  const handleLoadStarterCatalog = async () => {
+    setSeedingCatalog(true);
+    try {
+      const result = await seedDefaultExerciseLibrary();
+      if (result.success) {
+        await fetchExercises();
+        showCustomAlert(
+          result.insertedCount > 0 ? 'Catálogo Carregado' : 'Catálogo Completo',
+          result.message,
+          result.insertedCount > 0 ? 'success' : 'info'
+        );
+      } else {
+        showCustomAlert('Erro ao Carregar Catálogo', result.message, 'error');
+      }
+    } finally {
+      setSeedingCatalog(false);
+    }
+  };
 
   // Custom Alert Modal State
   const [alertModal, setAlertModal] = useState<{
@@ -295,9 +319,22 @@ export default function BibliotecaView({ currentUser }: BibliotecaViewProps) {
           <h2 className="text-2xl font-heading font-bold text-white">Biblioteca de Exercícios</h2>
           <p className="text-zinc-400 text-sm mt-1">Gerencie os vídeos e instruções de execução para os treinos de seus alunos.</p>
         </div>
-        <button onClick={openAddModal} className="px-4 py-2 bg-primary text-black font-bold rounded flex items-center gap-2 hover:bg-primary-dim transition-colors text-sm shadow-[0_0_10px_rgba(212,175,55,0.3)] w-full sm:w-auto justify-center">
-          <Plus className="w-4 h-4" /> Cadastrar Exercício
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+          {isPrivilegedUser && (
+            <button
+              type="button"
+              disabled={seedingCatalog}
+              onClick={handleLoadStarterCatalog}
+              className="px-4 py-2 bg-surface-container border border-primary/35 text-primary font-semibold rounded-xl flex items-center gap-2 hover:bg-primary/10 disabled:opacity-50 transition-colors text-xs sm:text-sm w-full sm:w-auto justify-center"
+            >
+              <Sparkles className="w-4 h-4" />
+              {seedingCatalog ? 'Carregando...' : 'Carregar Catálogo Inicial (27)'}
+            </button>
+          )}
+          <button onClick={openAddModal} className="px-4 py-2 bg-primary text-black font-bold rounded-xl flex items-center gap-2 hover:bg-primary-dim transition-colors text-sm shadow-[0_0_10px_rgba(212,175,55,0.3)] w-full sm:w-auto justify-center">
+            <Plus className="w-4 h-4" /> Cadastrar Exercício
+          </button>
+        </div>
       </div>
 
       {/* Filters & Search */}
@@ -332,9 +369,25 @@ export default function BibliotecaView({ currentUser }: BibliotecaViewProps) {
       {loading ? (
         <p className="text-zinc-500 text-sm py-4 italic animate-pulse">Carregando biblioteca...</p>
       ) : filteredExercises.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 text-zinc-500 bg-surface-high/10 rounded-xl border border-dashed border-surface-highest">
+        <div className="flex flex-col items-center justify-center py-12 px-4 text-zinc-500 bg-surface-high/10 rounded-xl border border-dashed border-surface-highest text-center">
           <FileText className="w-12 h-12 mb-3 opacity-20" />
-          <p className="text-sm">Nenhum exercício encontrado nesta categoria.</p>
+          <p className="text-sm text-zinc-300 font-medium">Nenhum exercício encontrado nesta categoria.</p>
+          {exercises.length === 0 && isPrivilegedUser && (
+            <div className="mt-4 flex flex-col items-center gap-2">
+              <p className="text-xs text-zinc-400 max-w-md">
+                Deseja preencher a Biblioteca automaticamente com 27 exercícios de exemplo cobrindo todas as 9 modalidades? Eles ficarão disponíveis para toda a equipe e novos usuários.
+              </p>
+              <button
+                type="button"
+                disabled={seedingCatalog}
+                onClick={handleLoadStarterCatalog}
+                className="mt-1 px-4 py-2 rounded-xl bg-primary text-black font-semibold text-xs flex items-center gap-2 hover:opacity-90 disabled:opacity-50 transition-all"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                {seedingCatalog ? 'Inserindo exercícios...' : 'Carregar 27 Exercícios de Exemplo'}
+              </button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

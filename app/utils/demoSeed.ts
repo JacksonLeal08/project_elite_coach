@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { seedDefaultExerciseLibrary } from './exerciseCatalog';
 
 export interface DemoCounts {
   students: number;
@@ -432,7 +433,10 @@ export async function seedDemoData(): Promise<{ success: boolean; message: strin
       { description: `Anúncios Instagram ${DEMO_TAG}`, amount: 320, due_date: getDateOffset(6), payment_date: null, status: 'Pendente', category: 'Marketing' },
     ]);
 
-    // 9. Welcome Demo Notification
+    // 9. Guarantee starter exercise library across all 9 modalities
+    await seedDefaultExerciseLibrary();
+
+    // 10. Welcome Demo Notification
     await supabase.from('notifications').insert([
       {
         title: `Ambiente Demo Ativado ${DEMO_TAG}`,
