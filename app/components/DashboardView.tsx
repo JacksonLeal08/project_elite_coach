@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users, Dumbbell, Zap, CheckCircle2, Award, ChevronRight, History, ShieldAlert } from 'lucide-react';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, BarChart, Bar, Cell } from 'recharts';
-import { ProgressionData, ActivityEntry, User } from '../types';
-import { MOCK_PROGRESSION, MOCK_ACTIVITIES } from '../mocks';
+import { Award, History } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
+import { User } from '../types';
+import { MOCK_PROGRESSION } from '../mocks';
 import { supabase } from '../utils/supabase';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -48,7 +48,9 @@ export default function DashboardView({ currentUser }: DashboardViewProps) {
     defaultingRate: 0
   });
   const [recentActivities, setRecentActivities] = useState<any[]>([]);
-  const [chartTab, setChartTab] = useState<'loads' | 'billing'>('loads');
+  const [chartTab, setChartTab] = useState<'loads' | 'billing'>('billing');
+  const [isEditingGoal, setIsEditingGoal] = useState<boolean>(false);
+  const [goalDraft, setGoalDraft] = useState<string>(goal);
   const [billingData, setBillingData] = useState<any[]>([]);
   const [ranking, setRanking] = useState<any[]>([]);
 
@@ -248,259 +250,447 @@ export default function DashboardView({ currentUser }: DashboardViewProps) {
     fetchStats();
   }, []);
 
-  const handleGoalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setGoal(e.target.value);
-    localStorage.setItem('elite_coach_goal', e.target.value);
-    triggerToast(e.target.value);
+  const handleSaveGoal = () => {
+    const cleanVal = String(Math.max(100, parseFloat(goalDraft) || 10000));
+    setGoal(cleanVal);
+    setGoalDraft(cleanVal);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('elite_coach_goal', cleanVal);
+    }
+    setIsEditingGoal(false);
+    triggerToast(cleanVal);
   };
 
   const currentRevenue = stats.currentRevenue;
-  const goalValue = parseFloat(goal) || 1;
-  const progressPercent = Math.min(100, Math.round((currentRevenue / goalValue) * 100));  if (loading) {
+  const goalValue = Math.max(1, parseFloat(goal) || 10000);
+  const progressPercent = Math.min(100, Math.round((currentRevenue / goalValue) * 100));
+  const remainingGoal = Math.max(0, goalValue - currentRevenue);
+  const retentionPercent = stats.totalStudents > 0 ? Math.round((stats.activeStudents / stats.totalStudents) * 100) : 0;
+  const currentMonthLabel = new Date().toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+  if (loading) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <div>
-          <div className="h-8 bg-surface-container border border-surface-highest rounded w-48 mb-2"></div>
-          <div className="h-4 bg-surface-container border border-surface-highest rounded w-64"></div>
+      <div className="space-y-6 animate-pulse max-w-[1360px] mx-auto">
+        <div className="flex justify-between items-end">
+          <div className="space-y-2">
+            <div className="h-7 bg-surface-container border border-surface-highest/60 rounded-lg w-48" />
+            <div className="h-4 bg-surface-container border border-surface-highest/60 rounded-lg w-64" />
+          </div>
+          <div className="h-7 bg-surface-container border border-surface-highest/60 rounded-lg w-36" />
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map(n => (
-            <div key={n} className="bg-surface-container border border-surface-highest h-28 rounded-xl p-5 space-y-3">
+            <div key={n} className="bg-surface-container border border-surface-highest/60 h-32 rounded-xl p-5 space-y-3">
               <div className="flex justify-between">
-                <div className="w-8 h-8 bg-surface-high rounded-full"></div>
-                <div className="w-12 h-4 bg-surface-high rounded"></div>
+                <div className="w-24 h-3.5 bg-surface-high rounded" />
+                <div className="w-16 h-4 bg-surface-high rounded" />
               </div>
-              <div className="w-20 h-8 bg-surface-high rounded"></div>
-              <div className="w-24 h-4 bg-surface-high rounded"></div>
+              <div className="w-28 h-8 bg-surface-high rounded" />
+              <div className="w-32 h-3 bg-surface-high rounded" />
             </div>
           ))}
         </div>
-        <div className="bg-surface-container border border-surface-highest h-24 rounded-xl"></div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 bg-surface-container border border-surface-highest h-80 rounded-xl"></div>
-          <div className="bg-surface-container border border-surface-highest h-80 rounded-xl"></div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-8 bg-surface-container border border-surface-highest/60 h-80 rounded-xl" />
+          <div className="lg:col-span-4 bg-surface-container border border-surface-highest/60 h-80 rounded-xl" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="lg:col-span-5 bg-surface-container border border-surface-highest/60 h-64 rounded-xl" />
+          <div className="lg:col-span-7 bg-surface-container border border-surface-highest/60 h-64 rounded-xl" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6 max-w-[1360px] mx-auto">
+      {/* Header Row */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-heading font-bold text-white">Dashboard Geral</h2>
-          <p className="text-zinc-400 text-sm mt-1">Visão panorâmica da sua consultoria.</p>
+          <h2 className="text-2xl font-title font-bold tracking-tight text-white">Dashboard Geral</h2>
+          <p className="text-zinc-400 text-sm mt-0.5 capitalize">
+            Visão executiva da sua consultoria &bull; {currentMonthLabel}
+          </p>
+        </div>
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium">
+          <span className="w-2 h-2 rounded-full bg-emerald-400" />
+          Sistema Sincronizado
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+      {/* Row 1: 4 Executive KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {[
-          { label: 'Alunos Ativos', val: `${stats.activeStudents} / ${stats.totalStudents}`, icon: <Users/>, trend: 'Total' },
-          { label: 'Protocolos Gerados (Mês)', val: stats.protocolsMonth.toString(), icon: <Dumbbell/>, trend: 'Novo' },
-          { label: 'Faturamento Real', val: `R$ ${stats.currentRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, icon: <Zap/>, trend: 'Mensal' },
-          { label: 'Taxa de Inadimplência', val: `${stats.defaultingRate}%`, icon: <ShieldAlert/>, trend: stats.defaultingRate > 15 ? 'Atenção' : 'Saudável' },
-        ].map((s, i) => (
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            transition={{ duration: 0.3, delay: i * 0.1 }}
-            key={i} 
-            className="bg-surface-container border border-surface-highest p-5 rounded-xl hover:border-primary/50 transition-colors cursor-default group"
+          {
+            label: 'Alunos Ativos',
+            val: `${stats.activeStudents}`,
+            suffix: `/ ${stats.totalStudents}`,
+            sub: stats.totalStudents > 0 ? `${retentionPercent}% de alunos ativos` : 'Cadastre seu primeiro aluno',
+            badge: stats.activeStudents > 0 ? 'Ativo' : 'Inicial',
+            tone: 'green',
+          },
+          {
+            label: 'Protocolos no Mês',
+            val: stats.protocolsMonth.toString(),
+            suffix: '',
+            sub: 'Fichas prescritas no período',
+            badge: 'IA Ativa',
+            tone: 'gold',
+          },
+          {
+            label: 'Faturamento Recebido',
+            val: `R$ ${stats.currentRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+            suffix: '',
+            sub: `Meta: R$ ${goalValue.toLocaleString('pt-BR')}`,
+            badge: `${progressPercent}% da meta`,
+            tone: 'green',
+          },
+          {
+            label: 'Inadimplência',
+            val: `${stats.defaultingRate}%`,
+            suffix: '',
+            sub: stats.defaultingRate > 15 ? 'Requer atenção em cobranças' : 'Fluxo financeiro sob controle',
+            badge: stats.defaultingRate > 15 ? 'Atenção' : 'Saudável',
+            tone: stats.defaultingRate > 15 ? 'red' : 'green',
+          },
+        ].map((kpi, i) => (
+          <motion.div
+            key={kpi.label}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, delay: i * 0.05 }}
+            className="bg-surface-container border border-surface-highest/80 hover:border-primary/40 p-5 rounded-xl transition-all"
           >
-             <div className="flex items-center justify-between mb-4 text-zinc-400 group-hover:text-primary transition-colors">
-               {React.cloneElement(s.icon as React.ReactElement, {className: "w-5 h-5"})}
-               <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                 s.label === 'Taxa de Inadimplência' && stats.defaultingRate > 15
-                   ? 'bg-red-500/10 text-red-400 border border-red-500/20'
-                   : 'bg-primary/10 text-primary'
-               }`}>{s.trend}</span>
-             </div>
-             <div className="text-2xl font-heading font-bold text-white">{s.val}</div>
-             <div className="text-xs text-zinc-500 mt-1">{s.label}</div>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <span className="text-xs font-medium text-zinc-400">{kpi.label}</span>
+              <span
+                className={`text-[11px] font-semibold px-2 py-0.5 rounded-md tabular-nums ${
+                  kpi.tone === 'red'
+                    ? 'bg-red-500/10 text-red-400'
+                    : kpi.tone === 'gold'
+                    ? 'bg-primary/10 text-primary'
+                    : 'bg-emerald-500/10 text-emerald-400'
+                }`}
+              >
+                {kpi.badge}
+              </span>
+            </div>
+            <div className="text-2xl sm:text-3xl font-title font-bold tracking-tight text-white tabular-nums flex items-baseline gap-1.5">
+              <span>{kpi.val}</span>
+              {kpi.suffix && <span className="text-base font-normal text-zinc-500">{kpi.suffix}</span>}
+            </div>
+            <div className="text-xs text-zinc-500 mt-2 truncate">{kpi.sub}</div>
           </motion.div>
         ))}
       </div>
 
-      {/* Monthly Goals Card */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, delay: 0.4 }} className="bg-gradient-to-r from-surface-container to-surface border border-primary/20 rounded-xl p-6 relative overflow-hidden">
-         <div className="absolute top-0 left-0 h-1 bg-primary transition-all duration-1000" style={{ width: `${progressPercent}%` }} />
-         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative z-10">
+      {/* Row 2: Asymmetric 8/4 (Performance Chart + Dedicated Monthly Goal Card) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Performance Chart (8 cols) */}
+        <div className="lg:col-span-8 bg-surface-container border border-surface-highest/80 rounded-xl p-6 flex flex-col justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
-               <h3 className="font-heading font-semibold text-lg text-white mb-1 flex items-center gap-2"><Award className="w-5 h-5 text-primary" /> Metas Mensais</h3>
-               <p className="text-sm text-zinc-400">Faturamento alvo vs Atual (Mês Anterior: R$ 7.083)</p>
-            </div>
-            
-            <div className="flex items-center gap-6 w-full md:w-auto">
-               <div className="flex-1 md:w-48">
-                 <div className="flex justify-between text-xs font-bold mb-2">
-                   <span className="text-white">R$ {currentRevenue.toLocaleString()}</span>
-                   <span className="text-primary">{progressPercent}%</span>
-                 </div>
-                 <div className="w-full bg-surface-highest rounded-full h-2 overflow-hidden">
-                   <div className="bg-primary h-full rounded-full transition-all duration-1000" style={{ width: `${progressPercent}%` }} />
-                 </div>
-               </div>
-               
-               <div>
-                  <label className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider block mb-1">Definir Meta (R$)</label>
-                  <input type="number" value={goal} onChange={handleGoalChange} className="w-24 bg-surface-high border border-surface-highest rounded p-1.5 text-white text-sm outline-none focus:border-primary transition-colors text-right font-mono" />
-               </div>
-            </div>
-         </div>
-      </motion.div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-surface-container border border-surface-highest rounded-xl p-6">
-           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-             <div className="flex gap-2 bg-surface p-1 rounded-lg border border-surface-highest/60 w-fit">
-               <button 
-                 onClick={() => setChartTab('loads')}
-                 className={`px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider transition-colors ${
-                   chartTab === 'loads' ? 'bg-primary text-black' : 'text-zinc-400 hover:text-white'
-                 }`}
-               >
-                 Cargas do Time
-               </button>
-               <button 
-                 onClick={() => setChartTab('billing')}
-                 className={`px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider transition-colors ${
-                   chartTab === 'billing' ? 'bg-primary text-black' : 'text-zinc-400 hover:text-white'
-                 }`}
-               >
-                 Faturamento Anual
-               </button>
-             </div>
-             <h3 className="font-heading font-semibold text-sm text-zinc-400">
-               {chartTab === 'loads' ? 'Progressão de Carga Média (kg)' : 'Balanço Mensal Real (R$)'}
-             </h3>
-           </div>
-           
-           <div className="h-64 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                {chartTab === 'loads' ? (
-                   <LineChart data={MOCK_PROGRESSION}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={theme === 'light' ? '#cbd5e1' : '#224233'} vertical={false} />
-                      <XAxis dataKey="week" stroke="#8f9b95" fontSize={12} tickLine={false} axisLine={false} />
-                      <YAxis stroke="#8f9b95" fontSize={12} tickLine={false} axisLine={false} width={40} />
-                      <RechartsTooltip 
-                         contentStyle={{ 
-                           backgroundColor: theme === 'light' ? '#ffffff' : '#12241C', 
-                           border: theme === 'light' ? '1px solid #cbd5e1' : '1px solid #224233', 
-                           borderRadius: '8px', 
-                           color: theme === 'light' ? '#0f172a' : '#e0e8e4' 
-                         }}
-                         itemStyle={{ color: '#d4af37' }}
-                      />
-                      <Line type="monotone" dataKey="load" stroke="#d4af37" strokeWidth={3} dot={{ r: 4, fill: '#d4af37' }} activeDot={{ r: 6 }} />
-                   </LineChart>
-                ) : (
-                   <BarChart data={billingData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={theme === 'light' ? '#cbd5e1' : '#224233'} vertical={false} />
-                      <XAxis dataKey="month" stroke="#8f9b95" fontSize={12} tickLine={false} axisLine={false} />
-                      <YAxis stroke="#8f9b95" fontSize={12} tickLine={false} axisLine={false} width={40} tickFormatter={(v: any) => `R$ ${v}`} />
-                      <RechartsTooltip 
-                         contentStyle={{ 
-                           backgroundColor: theme === 'light' ? '#ffffff' : '#12241C', 
-                           border: theme === 'light' ? '1px solid #cbd5e1' : '1px solid #224233', 
-                           borderRadius: '8px', 
-                           color: theme === 'light' ? '#0f172a' : '#e0e8e4' 
-                         }}
-                         formatter={(value: any) => `R$ ${value.toLocaleString('pt-BR')}`}
-                      />
-                      <Bar dataKey="recebido" name="Recebido" fill="#00ff41" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="pendente" name="Pendente/Atrasado" fill="#ef4444" radius={[4, 4, 0, 0]} />
-                   </BarChart>
-                )}
-              </ResponsiveContainer>
-           </div>
-         </div>
-         {/* Right Column: Arena Elite: Ranking de Assiduidade (colspan 1) */}
-         <div className="bg-surface-container border border-surface-highest rounded-xl p-6 flex flex-col justify-between">
-            <div>
-              <h3 className="font-heading font-semibold text-lg text-white mb-4 flex items-center gap-2">
-                <Award className="w-5 h-5 text-[#dfbf80]" /> Arena Elite: Ranking
+              <h3 className="font-title font-semibold text-base text-white">
+                {chartTab === 'billing' ? 'Faturamento Anual' : 'Progressão de Carga Média'}
               </h3>
-              <div className="space-y-3 overflow-y-auto max-h-[260px] pr-1">
-                {ranking.slice(0, 5).map((student, index) => {
-                  const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '🏃';
-                  const isElite = student.attendancePct >= 80;
-                  return (
-                    <div key={student.id} className={`p-2.5 rounded-lg border flex items-center justify-between gap-3 text-xs bg-surface ${
-                      isElite 
-                        ? 'border-[#dfbf80]/30 shadow-[0_2px_10px_rgba(223,191,128,0.05)] bg-gradient-to-r from-[#dfbf80]/5 to-transparent' 
-                        : 'border-surface-highest/60'
-                    }`}>
-                      <div className="flex items-center gap-2 overflow-hidden">
-                        <span className="text-base shrink-0">{medal}</span>
-                        <div className="overflow-hidden">
-                          <span className="font-bold text-white block truncate">{student.name}</span>
-                          <span className="text-[9px] text-zinc-500 font-mono uppercase tracking-wide">
-                            {student.completed} de {student.totalPlanned} treinos
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col items-end shrink-0 gap-1">
-                        <span className={`px-1.5 py-0.5 border rounded text-[9px] font-bold font-mono ${
-                          isElite 
-                            ? 'text-[#dfbf80] bg-[#dfbf80]/10 border-[#dfbf80]/20 animate-pulse' 
-                            : 'text-primary bg-primary/10 border-primary/20'
-                        }`}>
-                          {student.attendancePct}%
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-                {ranking.length === 0 && (
-                  <p className="text-zinc-500 text-xs italic text-center py-8">Nenhum aluno no ranking.</p>
-                )}
-              </div>
+              <p className="text-xs text-zinc-400 mt-0.5">
+                {chartTab === 'billing'
+                  ? 'Receita confirmada vs pendente mês a mês'
+                  : 'Evolução semanal consolidada do time (kg)'}
+              </p>
             </div>
-         </div>
+            <div className="flex p-1 rounded-xl bg-surface border border-surface-highest/70">
+              <button
+                type="button"
+                onClick={() => setChartTab('billing')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  chartTab === 'billing'
+                    ? 'bg-primary text-black'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                Faturamento
+              </button>
+              <button
+                type="button"
+                onClick={() => setChartTab('loads')}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  chartTab === 'loads'
+                    ? 'bg-primary text-black'
+                    : 'text-zinc-400 hover:text-white'
+                }`}
+              >
+                Cargas do Time
+              </button>
+            </div>
+          </div>
+
+          <div className="h-64 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              {chartTab === 'loads' ? (
+                <LineChart data={MOCK_PROGRESSION}>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke={theme === 'light' ? '#e2e8f0' : 'rgba(255,255,255,0.06)'}
+                    vertical={false}
+                  />
+                  <XAxis dataKey="week" stroke="#718079" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis stroke="#718079" fontSize={12} tickLine={false} axisLine={false} width={40} />
+                  <RechartsTooltip
+                    contentStyle={{
+                      backgroundColor: theme === 'light' ? '#ffffff' : '#0f1713',
+                      border: theme === 'light' ? '1px solid #dfe5e2' : '1px solid rgba(255,255,255,0.1)',
+                      borderRadius: '10px',
+                      color: theme === 'light' ? '#111916' : '#f3f6f4',
+                      fontSize: '12px',
+                    }}
+                    itemStyle={{ color: '#d4af37' }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="load"
+                    name="Carga Média (kg)"
+                    stroke="#d4af37"
+                    strokeWidth={2.5}
+                    dot={{ r: 4, fill: '#d4af37', strokeWidth: 0 }}
+                    activeDot={{ r: 6 }}
+                  />
+                </LineChart>
+              ) : (
+                <BarChart data={billingData}>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke={theme === 'light' ? '#e2e8f0' : 'rgba(255,255,255,0.06)'}
+                    vertical={false}
+                  />
+                  <XAxis dataKey="month" stroke="#718079" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis
+                    stroke="#718079"
+                    fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
+                    width={52}
+                    tickFormatter={(v: any) => `R$${v}`}
+                  />
+                  <RechartsTooltip
+                    contentStyle={{
+                      backgroundColor: theme === 'light' ? '#ffffff' : '#0f1713',
+                      border: theme === 'light' ? '1px solid #dfe5e2' : '1px solid rgba(255,255,255,0.1)',
+                      borderRadius: '10px',
+                      color: theme === 'light' ? '#111916' : '#f3f6f4',
+                      fontSize: '12px',
+                    }}
+                    formatter={(value: any) => `R$ ${Number(value || 0).toLocaleString('pt-BR')}`}
+                  />
+                  <Bar dataKey="recebido" name="Recebido" fill="#d4af37" radius={[6, 6, 0, 0]} />
+                  <Bar dataKey="pendente" name="Pendente/Atrasado" fill="#ef4444" radius={[6, 6, 0, 0]} />
+                </BarChart>
+              )}
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* Dedicated Monthly Goal Card (4 cols) */}
+        <div className="lg:col-span-4 bg-surface-container border border-surface-highest/80 rounded-xl p-6 flex flex-col justify-between">
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <h3 className="font-title font-semibold text-base text-white flex items-center gap-2">
+                <Award className="w-4 h-4 text-primary" />
+                Meta Mensal
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setGoalDraft(goal);
+                  setIsEditingGoal(prev => !prev);
+                }}
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                {isEditingGoal ? 'Cancelar' : 'Ajustar meta'}
+              </button>
+            </div>
+            <p className="text-xs text-zinc-400">Acompanhamento de receita em tempo real</p>
+
+            {isEditingGoal && (
+              <div className="mt-4 flex items-center gap-2">
+                <input
+                  type="number"
+                  value={goalDraft}
+                  onChange={(e) => setGoalDraft(e.target.value)}
+                  placeholder="Ex: 10000"
+                  className="w-full bg-surface border border-primary/40 rounded-lg px-3 py-1.5 text-white text-sm outline-none focus:border-primary tabular-nums"
+                />
+                <button
+                  type="button"
+                  onClick={handleSaveGoal}
+                  className="px-3.5 py-1.5 rounded-lg bg-primary text-black text-xs font-semibold hover:opacity-90 shrink-0"
+                >
+                  Salvar
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="my-6">
+            <div className="flex items-baseline justify-between mb-2.5">
+              <span className="text-3xl font-title font-bold text-white tabular-nums">{progressPercent}%</span>
+              <span className="text-xs text-zinc-400 tabular-nums">
+                Alvo: <strong className="text-white">R$ {goalValue.toLocaleString('pt-BR')}</strong>
+              </span>
+            </div>
+            <div className="w-full bg-surface-high rounded-full h-2.5 overflow-hidden">
+              <div
+                className="bg-primary h-full rounded-full transition-all duration-700"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+            <div className="flex justify-between text-xs text-zinc-400 mt-2.5 tabular-nums">
+              <span>Atual: R$ {currentRevenue.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+              <span>
+                {remainingGoal > 0
+                  ? `Faltam R$ ${remainingGoal.toLocaleString('pt-BR')}`
+                  : 'Meta batida'}
+              </span>
+            </div>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-surface border border-surface-highest/60 text-xs">
+            <div className="font-semibold text-white mb-0.5">Status do objetivo</div>
+            <p className="text-zinc-400 leading-relaxed">
+              {progressPercent >= 100
+                ? 'Parabéns! Você atingiu 100% da meta mensal configurada.'
+                : progressPercent >= 70
+                ? 'Ritmo forte — você está próximo de bater a meta do mês.'
+                : 'Registre pagamentos no Financeiro para acompanhar a evolução automática.'}
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* Atividades Recentes Row */}
-      <div className="bg-surface-container border border-surface-highest rounded-xl p-6">
-         <h3 className="font-heading font-semibold text-lg text-white mb-6">Atividades Recentes</h3>
-         {recentActivities.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-10 text-zinc-500 text-center h-48 border border-dashed border-surface-highest rounded-lg bg-surface/20">
-               <History className="w-8 h-8 mb-2 opacity-35" />
-               <p className="text-xs font-semibold text-zinc-400">Nenhuma atividade recente</p>
-               <p className="text-[10px] text-zinc-500 mt-1 max-w-[200px] leading-relaxed">As interações aparecerão aqui assim que novos treinos ou avaliações forem registrados.</p>
+      {/* Row 3: Asymmetric 5/7 (Arena Elite Ranking + Recent Activity Timeline) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Ranking (5 cols) */}
+        <div className="lg:col-span-5 bg-surface-container border border-surface-highest/80 rounded-xl p-6">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h3 className="font-title font-semibold text-base text-white">Arena Elite • Assiduidade</h3>
+              <p className="text-xs text-zinc-400 mt-0.5">Alunos com maior constância de treinos</p>
             </div>
-         ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {recentActivities.map((act) => (
-                 <div key={act.id} className="bg-surface border border-surface-highest/60 p-4 rounded-xl flex gap-3 relative">
-                    <div className="w-8 h-8 rounded-full bg-surface-high border-2 border-surface-highest flex-shrink-0 flex items-center justify-center text-xs text-zinc-400">
-                      <History className="w-3.5 h-3.5 text-primary"/>
+            {ranking.length > 0 && (
+              <span className="text-xs font-semibold text-primary">Top {Math.min(5, ranking.length)}</span>
+            )}
+          </div>
+
+          <div className="space-y-4">
+            {ranking.slice(0, 5).map((student, index) => {
+              const isLeader = index === 0 && student.attendancePct > 0;
+              return (
+                <div key={student.id} className="space-y-1.5">
+                  <div className="flex items-center justify-between gap-3 text-sm">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`text-xs font-bold tabular-nums w-5 ${
+                          isLeader ? 'text-primary' : 'text-zinc-500'
+                        }`}
+                      >
+                        {index + 1}.
+                      </span>
+                      <span className="font-medium text-white truncate">{student.name}</span>
                     </div>
-                    <div className="overflow-hidden">
-                       <div className="text-xs text-zinc-300 font-bold truncate">{act.user}</div>
-                       <div className="text-xs text-zinc-500 mt-0.5 leading-snug line-clamp-2">{act.msg}</div>
-                       <div className="text-[10px] text-primary mt-1 font-mono">{act.time}</div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-[11px] text-zinc-500 tabular-nums">
+                        {student.completed}/{student.totalPlanned}
+                      </span>
+                      <span
+                        className={`text-xs font-semibold tabular-nums min-w-[36px] text-right ${
+                          student.attendancePct >= 80 ? 'text-primary' : 'text-zinc-400'
+                        }`}
+                      >
+                        {student.attendancePct}%
+                      </span>
                     </div>
-                 </div>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-surface-high overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        isLeader
+                          ? 'bg-primary'
+                          : student.attendancePct >= 80
+                          ? 'bg-emerald-500'
+                          : 'bg-zinc-500'
+                      }`}
+                      style={{ width: `${Math.min(100, student.attendancePct)}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+
+            {ranking.length === 0 && (
+              <div className="py-10 text-center rounded-xl border border-dashed border-surface-highest/70 bg-surface/40">
+                <Award className="w-7 h-7 mx-auto mb-2 text-zinc-600" />
+                <p className="text-xs font-medium text-zinc-400">Nenhum aluno no ranking ainda</p>
+                <p className="text-[11px] text-zinc-500 mt-1">Os resultados aparecem conforme os alunos concluem treinos.</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Recent Activities Timeline (7 cols) */}
+        <div className="lg:col-span-7 bg-surface-container border border-surface-highest/80 rounded-xl p-6">
+          <div className="flex items-center justify-between mb-5">
+            <div>
+              <h3 className="font-title font-semibold text-base text-white">Atividades Recentes</h3>
+              <p className="text-xs text-zinc-400 mt-0.5">Últimos protocolos gerados e avaliações registradas</p>
+            </div>
+            <History className="w-4 h-4 text-zinc-500" />
+          </div>
+
+          {recentActivities.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-10 text-center rounded-xl border border-dashed border-surface-highest/70 bg-surface/40">
+              <History className="w-7 h-7 mb-2 text-zinc-600" />
+              <p className="text-xs font-medium text-zinc-400">Nenhuma atividade recente</p>
+              <p className="text-[11px] text-zinc-500 mt-1 max-w-xs">
+                Novos treinos, avaliações e check-ins aparecerão automaticamente nesta linha do tempo.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-surface-highest/50">
+              {recentActivities.map((act, idx) => (
+                <div key={act.id} className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      className={`w-2 h-2 rounded-full shrink-0 ${
+                        idx === 0 ? 'bg-primary' : 'bg-emerald-500/70'
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-white truncate">{act.user}</div>
+                      <div className="text-xs text-zinc-400 truncate mt-0.5">{act.msg}</div>
+                    </div>
+                  </div>
+                  <span className="text-xs text-zinc-500 font-mono tabular-nums shrink-0">{act.time}</span>
+                </div>
               ))}
             </div>
-         )}
+          )}
+        </div>
       </div>
 
       {/* Toast Notification */}
       <AnimatePresence>
         {toast.show && (
           <motion.div
-            initial={{ opacity: 0, y: 50, scale: 0.9 }}
+            initial={{ opacity: 0, y: 30, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="fixed bottom-6 left-6 z-[9999] max-w-sm bg-surface-high/95 backdrop-blur border border-primary/30 p-4 rounded-xl flex items-start gap-3 shadow-[0_10px_30px_rgba(0,0,0,0.5)]"
+            exit={{ opacity: 0, y: 20, scale: 0.96 }}
+            className="fixed bottom-6 left-6 z-[9999] max-w-sm bg-surface-container border border-primary/35 p-4 rounded-xl flex items-start gap-3 shadow-2xl"
           >
             <div className="p-1.5 bg-primary/10 border border-primary/20 text-primary rounded-lg shrink-0 mt-0.5">
               <Award className="w-4 h-4" />
             </div>
             <div className="space-y-0.5">
-              <span className="text-[10px] text-zinc-500 uppercase font-bold tracking-widest block">Meta Atualizada</span>
+              <span className="text-[10px] text-primary uppercase font-bold tracking-wider block">Meta Atualizada</span>
               <p className="text-zinc-200 text-xs leading-relaxed">{toast.message}</p>
             </div>
           </motion.div>

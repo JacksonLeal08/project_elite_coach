@@ -1,0 +1,41 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Runs every 3 days at 12:00 UTC to prevent Supabase free-tier inactivity pause
+    - cron: '0 12 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  keep-alive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase via App Health Endpoint or REST API
+        env:
+          APP_HEALTH_URL: ${{ secrets.APP_HEALTH_URL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -n "$APP_HEALTH_URL" ]; then
+            echo "Pinging application health endpoint..."
+            curl --fail --silent --show-error --max-time 30 "$APP_HEALTH_URL"
+            echo ""
+            echo "Keep-alive succeeded via /api/health."
+          elif [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
+            echo "Pinging Supabase REST API directly..."
+            if [[ "$SUPABASE_ANON_KEY" == eyJ* ]]; then
+              curl --fail --silent --show-error --max-time 30 \
+                -H "apikey: $SUPABASE_ANON_KEY" \
+                -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+                "${SUPABASE_URL%/}/rest/v1/system_settings?select=key&limit=1"
+            else
+              curl --fail --silent --show-error --max-time 30 \
+                -H "apikey: $SUPABASE_ANON_KEY" \
+                "${SUPABASE_URL%/}/rest/v1/system_settings?select=key&limit=1"
+            fi
+            echo ""
+            echo "Keep-alive succeeded via Supabase REST API."
+          else
+            echo "Error: Configure APP_HEALTH_URL (e.g. https://your-app.vercel.app/api/health) or SUPABASE_URL + SUPABASE_ANON_KEY in GitHub Repository Secrets."
+            exit 1
+          fi

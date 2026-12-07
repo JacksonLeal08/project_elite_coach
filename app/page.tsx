@@ -46,10 +46,10 @@ export default function App() {
       pdfTemplate: '1',
       colorPrimary: '#d4af37',
       colorPrimaryDim: '#b5952f',
-      colorSurface: '#0a1410',
-      colorSurfaceContainer: '#12241c',
-      colorSurfaceHigh: '#1a3428',
-      colorSurfaceHighest: '#224233',
+      colorSurface: '#070b09',
+      colorSurfaceContainer: '#0f1713',
+      colorSurfaceHigh: '#16221c',
+      colorSurfaceHighest: '#22312a',
       fontTitle: 'Montserrat',
       fontBody: 'Inter',
       textScale: 'Padrão',
@@ -135,10 +135,10 @@ export default function App() {
           pdfTemplate: settingsMap['brand_pdf_template'] || '1',
           colorPrimary: settingsMap['brand_color_primary'] || '#d4af37',
           colorPrimaryDim: settingsMap['brand_color_primary_dim'] || '#b5952f',
-          colorSurface: settingsMap['brand_color_surface'] || '#0a1410',
-          colorSurfaceContainer: settingsMap['brand_color_surface_container'] || '#12241c',
-          colorSurfaceHigh: settingsMap['brand_color_surface_high'] || '#1a3428',
-          colorSurfaceHighest: settingsMap['brand_color_surface_highest'] || '#224233',
+          colorSurface: settingsMap['brand_color_surface'] || '#070b09',
+          colorSurfaceContainer: settingsMap['brand_color_surface_container'] || '#0f1713',
+          colorSurfaceHigh: settingsMap['brand_color_surface_high'] || '#16221c',
+          colorSurfaceHighest: settingsMap['brand_color_surface_highest'] || '#22312a',
           fontTitle: settingsMap['brand_font_title'] || 'Montserrat',
           fontBody: settingsMap['brand_font_body'] || 'Inter',
           textScale: settingsMap['brand_text_scale'] || 'Padrão',
@@ -168,9 +168,6 @@ export default function App() {
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [loginError, setLoginError] = useState<string>('');
   const [rememberMe, setRememberMe] = useState<boolean>(false);
-
-  // Floating Support
-  const [showSupportBtn, setShowSupportBtn] = useState<boolean>(true);
 
   const [sessionUser, setSessionUser] = useState<any | null>(null);
 
@@ -923,8 +920,6 @@ export default function App() {
     <MainApp 
       currentUser={currentUser} 
       setCurrentUser={setCurrentUser} 
-      showSupportBtn={showSupportBtn} 
-      setShowSupportBtn={setShowSupportBtn} 
       handleLogout={handleLogout} 
       notifications={notifications}
       showNotificationsModal={showNotificationsModal}
@@ -1023,8 +1018,6 @@ const LOCAL_HELP_KB: Record<string, Record<string, string>> = {
 function MainApp({ 
   currentUser, 
   setCurrentUser, 
-  showSupportBtn, 
-  setShowSupportBtn, 
   handleLogout,
   notifications,
   showNotificationsModal,
@@ -1052,8 +1045,6 @@ function MainApp({
 }: { 
   currentUser: User | null, 
   setCurrentUser: React.Dispatch<React.SetStateAction<User | null>>, 
-  showSupportBtn: boolean, 
-  setShowSupportBtn: any, 
   handleLogout: () => void,
   notifications: any[],
   showNotificationsModal: boolean,
@@ -1081,6 +1072,7 @@ function MainApp({
 }) {
 
   const { theme, toggleTheme } = useTheme();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [time, setTime] = useState<string>('');
   const [date, setDate] = useState<string>('');
   const [showZoom, setShowZoom] = useState<boolean>(false);
@@ -1373,77 +1365,169 @@ function MainApp({
     return () => clearInterval(interval);
   }, []);
 
-  const handleSupportClick = () => {
-     window.open("https://wa.me/5511999999999?text=Olá, preciso de suporte no Elite Coach CRM", "_blank");
-  };
-
-  const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-5 h-5"/> },
-    { id: 'alunos', label: 'Alunos', icon: <Users className="w-5 h-5"/> },
-    { id: 'chat', label: 'Central de Chat', icon: <MessageSquare className="w-5 h-5"/> },
-    { id: 'protocolos', label: 'Criar Treino', icon: <Dumbbell className="w-5 h-5"/> },
-    { id: 'biblioteca', label: 'Biblioteca', icon: <BookOpen className="w-5 h-5"/> },
-    { id: 'inspecoes', label: 'Inspeções de Campo', icon: <FileSpreadsheet className="w-5 h-5"/> },
+  const navGroups: Array<{
+    title: string;
+    items: Array<{ id: string; label: string; icon: React.ReactNode }>;
+  }> = [
+    {
+      title: 'Operação',
+      items: [
+        { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-[18px] h-[18px] shrink-0" /> },
+        { id: 'alunos', label: 'Alunos', icon: <Users className="w-[18px] h-[18px] shrink-0" /> },
+        { id: 'chat', label: 'Central de Chat', icon: <MessageSquare className="w-[18px] h-[18px] shrink-0" /> },
+      ],
+    },
+    {
+      title: 'Prescrição',
+      items: [
+        { id: 'protocolos', label: 'Criar Treino', icon: <Dumbbell className="w-[18px] h-[18px] shrink-0" /> },
+        { id: 'biblioteca', label: 'Biblioteca', icon: <BookOpen className="w-[18px] h-[18px] shrink-0" /> },
+        { id: 'inspecoes', label: 'Inspeções', icon: <FileSpreadsheet className="w-[18px] h-[18px] shrink-0" /> },
+      ],
+    },
   ];
 
   if (currentUser?.role === 'Desenvolvedor' || currentUser?.role === 'Administrador') {
-     navItems.push({ id: 'financeiro', label: 'Financeiro', icon: <CreditCard className="w-5 h-5"/> });
-     navItems.push({ id: 'config', label: 'Configurações', icon: <Settings className="w-5 h-5"/> });
+    navGroups.push({
+      title: 'Gestão',
+      items: [
+        { id: 'financeiro', label: 'Financeiro', icon: <CreditCard className="w-[18px] h-[18px] shrink-0" /> },
+        { id: 'config', label: 'Configurações', icon: <Settings className="w-[18px] h-[18px] shrink-0" /> },
+      ],
+    });
   }
 
   return (
     <div className="min-h-screen flex bg-surface relative">
       <OfflineIndicator />
       <PWAInstallBanner />
-      {/* Sidebar para Desktop (Fixa e Elegante) */}
-      <aside className="hidden md:flex md:w-64 border-r border-surface-highest bg-surface-container flex-col shrink-0">
-        <div className="p-6 border-b border-surface-highest flex flex-col items-center justify-center text-center">
-          <div className="h-16 w-auto max-w-[180px] flex items-center justify-center mb-3 shrink-0 overflow-hidden">
-            <img src={brandSettings.logoUrl || "/logo.png"} alt={brandSettings.name} className="max-h-full max-w-full object-contain filter drop-shadow-[0_2px_10px_rgba(255,255,255,0.15)]" />
+      {/* Sidebar para Desktop (Agrupada, Limpa e Colapsável) */}
+      <aside
+        className={`hidden md:flex border-r border-surface-highest/70 bg-surface-container flex-col shrink-0 transition-all duration-200 select-none ${
+          sidebarCollapsed ? 'w-[74px]' : 'w-60'
+        }`}
+      >
+        {/* Brand Header */}
+        <div className={`h-16 border-b border-surface-highest/60 flex items-center shrink-0 ${sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-4'}`}>
+          <div className={`flex items-center gap-3 min-w-0 ${sidebarCollapsed ? 'justify-center' : ''}`}>
+            <div className="w-9 h-9 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center shrink-0 overflow-hidden p-1">
+              <img src={brandSettings.logoUrl || "/logo.png"} alt={brandSettings.name} className="max-h-full max-w-full object-contain" />
+            </div>
+            {!sidebarCollapsed && (
+              <div className="min-w-0">
+                <span className="font-title font-bold text-white text-xs tracking-wider uppercase block truncate">
+                  {brandSettings.name || 'Elite Coach'}
+                </span>
+                <span className="text-primary text-[10px] font-semibold tracking-widest uppercase block truncate">
+                  {brandSettings.specialty || 'PREMIUM'}
+                </span>
+              </div>
+            )}
           </div>
-          <div className="flex flex-col items-center overflow-hidden">
-            <span className="font-title font-black text-white text-[14px] tracking-widest uppercase leading-tight drop-shadow-sm truncate max-w-[200px]">{brandSettings.name || 'Elite Coach CRM'}</span>
-            <span className="text-primary text-[9px] font-bold tracking-[0.25em] uppercase mt-1 drop-shadow-sm truncate max-w-[200px]">{brandSettings.specialty || 'PREMIUM'}</span>
-          </div>
+          {!sidebarCollapsed && (
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed(true)}
+              className="p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-surface-high transition-colors shrink-0"
+              title="Recolher menu"
+            >
+              <PanelLeftClose className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
-        <nav className="flex-1 p-4 space-y-1">
-          {navItems.map(item => (
+        {/* Expand button when collapsed */}
+        {sidebarCollapsed && (
+          <div className="flex justify-center pt-3">
             <button
-              key={item.id}
               type="button"
-              onClick={() => setActiveTab(item.id)}
-              data-tour={item.id === 'dashboard' ? 'dashboard' : item.id === 'alunos' ? 'alunos' : item.id === 'protocolos' ? 'criar-treino' : undefined}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all relative ${
-                activeTab === item.id 
-                  ? 'bg-primary/10 text-primary border border-primary/20 shadow-[inset_0_0_15px_rgba(212,175,55,0.05)]' 
-                  : 'text-zinc-400 hover:text-zinc-100 hover:bg-surface-high'
-              }`}
+              onClick={() => setSidebarCollapsed(false)}
+              className="p-1.5 rounded-lg text-zinc-500 hover:text-white hover:bg-surface-high transition-colors"
+              title="Expandir menu"
             >
-              {item.icon}
-              <span className="flex-1 text-left">{item.label}</span>
-              {item.id === 'chat' && unreadStudents.length > 0 && (
-                <span className="bg-red-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full min-w-[16px] text-center animate-pulse">
-                  {unreadStudents.length}
-                </span>
-              )}
+              <PanelLeftOpen className="w-4 h-4" />
             </button>
+          </div>
+        )}
+
+        {/* Grouped Navigation */}
+        <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
+          {navGroups.map(group => (
+            <div key={group.title}>
+              {!sidebarCollapsed && (
+                <div className="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">
+                  {group.title}
+                </div>
+              )}
+              <div className="space-y-1">
+                {group.items.map(item => {
+                  const isActive = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveTab(item.id)}
+                      title={sidebarCollapsed ? item.label : undefined}
+                      data-tour={item.id === 'dashboard' ? 'dashboard' : item.id === 'alunos' ? 'alunos' : item.id === 'protocolos' ? 'criar-treino' : undefined}
+                      className={`w-full flex items-center rounded-xl text-sm font-medium transition-all relative ${
+                        sidebarCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5'
+                      } ${
+                        isActive
+                          ? 'bg-primary/12 text-primary font-semibold'
+                          : 'text-zinc-400 hover:text-white hover:bg-surface-high'
+                      }`}
+                    >
+                      {item.icon}
+                      {!sidebarCollapsed && <span className="flex-1 text-left truncate">{item.label}</span>}
+                      {item.id === 'chat' && unreadStudents.length > 0 && (
+                        <span
+                          className={`bg-red-500 text-white text-[9px] font-bold rounded-full text-center ${
+                            sidebarCollapsed ? 'w-2 h-2 absolute top-1.5 right-1.5' : 'px-1.5 py-0.5 min-w-[18px]'
+                          }`}
+                        >
+                          {!sidebarCollapsed ? unreadStudents.length : ''}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           ))}
         </nav>
 
-        <div className="p-4 border-t border-surface-highest bg-surface-high/10 flex flex-col gap-2">
-          {/* Digital Clock & Date */}
-          <div className="text-center py-2 select-none">
-            <div className="text-[9px] font-bold text-zinc-500 uppercase tracking-[0.2em] mb-1">
-              Horário do Sistema
+        {/* Compact User Footer */}
+        <div className="p-3 border-t border-surface-highest/60">
+          <button
+            type="button"
+            onClick={() => setShowZoom(true)}
+            title="Ver foto de perfil"
+            className={`w-full flex items-center rounded-xl bg-surface-high/60 hover:bg-surface-high border border-surface-highest/50 transition-colors ${
+              sidebarCollapsed ? 'justify-center p-2' : 'gap-2.5 p-2.5'
+            }`}
+          >
+            <div className="h-8 w-8 rounded-full border border-primary/40 overflow-hidden flex items-center justify-center bg-surface shrink-0">
+              {currentUser?.avatar_url ? (
+                <img src={currentUser.avatar_url} alt="Profile" className="w-full h-full object-cover rounded-full" />
+              ) : (
+                <span className="text-xs font-bold text-primary">
+                  {currentUser?.name?.charAt(0)?.toUpperCase() || 'U'}
+                </span>
+              )}
             </div>
-            <div className="text-2xl font-bold tracking-wider text-white font-title">
-              {time || '00:00:00'}
+            {!sidebarCollapsed && (
+              <div className="min-w-0 flex-1 text-left">
+                <p className="text-xs font-semibold text-white truncate">{currentUser?.name}</p>
+                <p className="text-[10px] text-primary font-medium truncate">{currentUser?.role}</p>
+              </div>
+            )}
+          </button>
+          {!sidebarCollapsed && time && (
+            <div className="mt-2 px-1 flex items-center justify-between text-[10px] text-zinc-500 tabular-nums">
+              <span className="truncate max-w-[130px]">{date}</span>
+              <span className="font-mono text-zinc-400">{time.slice(0, 5)}</span>
             </div>
-            <div className="text-[10px] text-zinc-400 font-medium mt-1 truncate">
-              {date || 'Quinta-feira, 28 de maio 2026'}
-            </div>
-          </div>
+          )}
         </div>
       </aside>
 
@@ -1627,64 +1711,78 @@ function MainApp({
       {/* Main Content */}
       <main className="flex-1 flex flex-col h-[100dvh] md:h-screen overflow-hidden pb-16 md:pb-0">
         <h1 className="sr-only">Elite Coach CRM - Painel Administrativo de Assessoria Esportiva</h1>
-        {/* Header */}
-        <header className="h-16 border-b border-surface-highest bg-surface/50 backdrop-blur flex items-center justify-between px-4 md:px-8">
-           <div className="flex items-center bg-surface-high rounded-full border border-surface-highest px-3 py-1.5 w-44 sm:w-64 md:w-96 focus-within:border-primary/50 transition-colors">
-              <Search className="w-4 h-4 text-zinc-400 mr-2 shrink-0" />
-              <input type="text" placeholder="Buscar..." className="bg-transparent border-none outline-none text-xs md:text-sm w-full text-white placeholder-zinc-500" />
+        {/* Header (Topbar Limpa v2.0) */}
+        <header className="h-16 border-b border-surface-highest/70 bg-surface/90 backdrop-blur-md flex items-center justify-between gap-3 px-4 md:px-8 shrink-0">
+           <div className="flex items-center bg-surface-container rounded-xl border border-surface-highest/80 px-3.5 py-2 flex-1 max-w-md focus-within:border-primary/50 transition-colors">
+              <Search className="w-4 h-4 text-zinc-500 mr-2.5 shrink-0" />
+              <input
+                type="text"
+                placeholder="Buscar aluno, protocolo ou fatura..."
+                className="bg-transparent border-none outline-none text-xs md:text-sm w-full text-white placeholder-zinc-500"
+              />
            </div>
 
-           <div className="flex items-center gap-4">
+           <div className="flex items-center gap-2 md:gap-2.5">
+              {/* Assistente IA integrado na Topbar (sem botão flutuante cobrindo a tela) */}
+              <button
+                type="button"
+                onClick={() => setShowAiAgent(true)}
+                data-tour="ai-agent"
+                className="h-9 px-3 rounded-xl bg-surface-container border border-surface-highest/80 hover:border-primary/40 text-zinc-300 hover:text-white transition-all flex items-center gap-2 text-xs font-medium shrink-0"
+                title="Agente de Ajuda IA 24h"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span className="hidden lg:inline">Assistente IA</span>
+              </button>
+
               {/* Notification Bell */}
               <div className="relative">
-                <button 
+                <button
+                  type="button"
                   onClick={() => setShowNotificationsModal(true)}
                   data-tour="notifications"
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-primary transition-colors hover:bg-surface-high"
+                  className="w-9 h-9 rounded-xl bg-surface-container border border-surface-highest/80 hover:border-primary/40 flex items-center justify-center text-zinc-400 hover:text-primary transition-colors"
+                  title="Notificações"
                 >
                    <Bell className="w-4 h-4" />
                 </button>
                 {(notifications.filter(n => !n.read).length > 0 || unreadStudents.length > 0) && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full min-w-[16px] text-center border border-surface pointer-events-none z-10 animate-pulse">
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full min-w-[18px] text-center border border-surface pointer-events-none z-10">
                     {notifications.filter(n => !n.read).length + unreadStudents.length}
                   </span>
                 )}
               </div>
 
-              {/* Logged in User Profile Info (Top Right) */}
-              <div className="flex items-center gap-3 pl-3 border-l border-surface-highest">
-                <div className="text-right hidden sm:block">
-                  <p className="text-xs font-bold text-white uppercase tracking-wider">{currentUser?.name}</p>
-                  <p className="text-[10px] text-primary font-bold uppercase tracking-widest">{currentUser?.role}</p>
-                </div>
-                <button 
-                  onClick={() => setShowZoom(true)}
-                  className="h-9 w-9 rounded-full border border-primary/40 hover:border-primary transition-all p-0.5 hover:scale-105 active:scale-95 overflow-hidden flex items-center justify-center bg-surface-high relative cursor-pointer mr-1"
-                  title="Ampliar foto de perfil"
+              {/* Theme Toggle */}
+              <button
+                type="button"
+                onClick={(e) => toggleTheme(e.clientX, e.clientY)}
+                className="w-9 h-9 rounded-xl bg-surface-container border border-surface-highest/80 hover:border-primary/40 text-zinc-400 hover:text-primary transition-colors flex items-center justify-center shrink-0"
+                title={theme === 'dark' ? 'Modo Claro' : 'Modo Escuro'}
+              >
+                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+
+              {/* Quick CTA: Alunos */}
+              {activeTab !== 'alunos' && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('alunos')}
+                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-primary text-black text-xs font-semibold hover:opacity-90 active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
                 >
-                  {currentUser?.avatar_url ? (
-                    <img src={currentUser.avatar_url} alt="Profile" className="w-full h-full object-cover rounded-full" />
-                  ) : (
-                    <div className="w-full h-full rounded-full bg-surface border border-surface-highest flex items-center justify-center text-sm font-bold text-zinc-300">
-                      {currentUser?.name.charAt(0)}
-                    </div>
-                  )}
+                  <span>+ Novo Aluno</span>
                 </button>
-                <button 
-                  onClick={(e) => toggleTheme(e.clientX, e.clientY)} 
-                  className="text-zinc-500 hover:text-[#dfbf80] hover:scale-110 active:scale-95 transition-all p-2 bg-surface rounded-lg border border-surface-highest/40 hover:border-[#dfbf80]/30 hover:bg-[#dfbf80]/5 flex items-center justify-center shrink-0 ml-1" 
-                  title={theme === 'dark' ? 'Modo Claro' : 'Modo Escuro'}
-                >
-                  {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-                </button>
-                <button 
-                  onClick={() => setShowLogoutConfirm(true)} 
-                  className="text-zinc-500 hover:text-red-400 hover:scale-110 active:scale-95 transition-all p-2 bg-surface rounded-lg border border-surface-highest/40 hover:border-red-500/20 hover:bg-red-500/5 flex items-center justify-center group shrink-0 ml-1" 
-                  title="Sair da Conta"
-                >
-                  <LogOut className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-                </button>
-              </div>
+              )}
+
+              {/* Logout */}
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(true)}
+                className="w-9 h-9 rounded-xl bg-surface-container border border-surface-highest/80 hover:border-red-500/30 text-zinc-400 hover:text-red-400 hover:bg-red-500/5 transition-colors flex items-center justify-center group shrink-0"
+                title="Sair da Conta"
+              >
+                <LogOut className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
            </div>
         </header>
 
@@ -1737,45 +1835,17 @@ function MainApp({
            </div>
 
            {/* Global Page Footer */}
-           <footer className="w-full md:mt-2 py-1 md:py-1.5 border-t border-surface-highest/20 text-center shrink-0 z-30 bg-surface/80 backdrop-blur-sm fixed bottom-16 left-0 right-0 h-7 flex items-center justify-center md:static md:h-auto">
-             <div className="text-[7.5px] sm:text-[9px] text-zinc-500 font-medium tracking-wide whitespace-nowrap overflow-x-auto scrollbar-none flex items-center justify-center gap-1 sm:gap-1.5 px-2">
-               <span>© 2026 - Todos os direitos reservados</span>
-               <span className="text-[#dfbf80]/30 shrink-0">|</span>
+           <footer className="w-full md:mt-4 py-1.5 md:py-2 border-t border-surface-highest/40 text-center shrink-0 z-30 bg-surface/90 backdrop-blur-sm fixed bottom-16 left-0 right-0 h-7 flex items-center justify-center md:static md:h-auto">
+             <div className="text-[10px] sm:text-xs text-zinc-500 font-medium tracking-wide whitespace-nowrap overflow-x-auto scrollbar-none flex items-center justify-center gap-2 px-2">
+               <span>© 2026 Elite Coach CRM</span>
+               <span className="text-primary/30 shrink-0">•</span>
                <span>JIMMP Info</span>
-               <span className="text-[#dfbf80]/30 shrink-0">|</span>
-               <span className="text-[#dfbf80]/70 uppercase tracking-widest font-mono text-[7px] sm:text-[8px] shrink-0">Versão {BRANDING.version}</span>
+               <span className="text-primary/30 shrink-0">•</span>
+               <span className="text-primary/80 font-mono text-[10px] shrink-0">v{BRANDING.version}</span>
              </div>
            </footer>
         </div>
       </main>
-
-      {/* Floating Support Button */}
-      <AnimatePresence>
-        {showSupportBtn && (
-          <motion.div 
-            drag
-            dragConstraints={{ left: -1000, right: 0, top: -1000, bottom: 0 }}
-            dragElastic={0.1}
-            dragMomentum={false}
-            initial={{ scale: 0, opacity: 0 }} 
-            animate={{ scale: 1, opacity: 1 }} 
-            exit={{ scale: 0, opacity: 0 }}
-            className="fixed bottom-6 right-6 md:bottom-8 md:right-8 z-50 flex items-end flex-col gap-1 cursor-grab active:cursor-grabbing"
-            style={{ touchAction: 'none' }}
-          >
-             <button onPointerDown={(e) => e.stopPropagation()} onClick={() => setShowSupportBtn(false)} className="w-6 h-6 bg-surface-highest text-zinc-400 rounded-full flex items-center justify-center hover:bg-zinc-800 transition-colors shadow-lg">
-                <X className="w-3 h-3" />
-             </button>
-             <button onPointerDown={(e) => e.stopPropagation()} onClick={handleSupportClick} className="w-12 h-12 md:w-16 md:h-16 rounded-full flex items-center justify-center hover:scale-110 active:scale-95 transition-transform group relative shadow-[0_0_15px_rgba(37,211,102,0.4)] overflow-hidden bg-transparent border-none outline-none">
-                 <img src="https://i.ibb.co/p63JHmDM/372108180-WHATSAPP-ICON-1080.gif" alt="WhatsApp" className="w-full h-full object-cover scale-110 pointer-events-none" />
-                 {/* Popup info */}
-                 <div className="absolute right-full mr-4 top-1/2 -translate-y-1/2 bg-surface-high border border-surface-highest text-white text-xs px-3 py-2 rounded shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                    Suporte ao Cliente
-                 </div>
-              </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Floating Quick Chat Popup */}
       {quickChatStudent && !isChatMinimized && (
@@ -2153,21 +2223,6 @@ function MainApp({
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Floating AI Agent Button */}
-      <div className={`fixed ${showMobileMoreMenu ? 'bottom-[310px]' : 'bottom-28 md:bottom-8'} right-6 md:right-8 z-[80] transition-all duration-300`}>
-        <button 
-          onClick={() => setShowAiAgent(true)}
-          data-tour="ai-agent"
-          className="w-12 h-12 rounded-full bg-gradient-to-r from-primary to-primary-dim text-black flex items-center justify-center shadow-[0_4px_20px_rgba(212,175,55,0.4)] hover:scale-110 active:scale-95 transition-all duration-200 group relative"
-          title="Agente de Ajuda IA 24h"
-        >
-          <Sparkles className="w-5 h-5 animate-pulse" />
-          <span className="absolute right-full mr-3 top-1/2 -translate-y-1/2 bg-surface-high border border-surface-highest text-white text-[10px] uppercase font-bold tracking-wider px-2 py-1 rounded shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-            Ajuda IA 24h
-          </span>
-        </button>
-      </div>
 
       {/* AI Agent Drawer */}
       <AnimatePresence>

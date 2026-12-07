@@ -6,22 +6,22 @@
   :root {
     --color-primary: #d4af37;
     --color-primary-dim: #b5952f;
-    --color-surface: #0a1410;
-    --color-surface-container: #12241c;
-    --color-surface-high: #1a3428;
-    --color-surface-highest: #224233;
+    --color-surface: #070b09;
+    --color-surface-container: #0f1713;
+    --color-surface-high: #16221c;
+    --color-surface-highest: #22312a;
     --font-family-title: var(--font-montserrat), sans-serif;
     --font-family-body: var(--font-inter), sans-serif;
-    --radius-factor: 0.5rem;
+    --radius-factor: 0.625rem;
   }
 
   .light-theme {
-    --color-primary: #c5a017;
-    --color-primary-dim: #a68411;
-    --color-surface: #f4f4f5;
+    --color-primary: #9a7b1c;
+    --color-primary-dim: #7c6112;
+    --color-surface: #f5f7f6;
     --color-surface-container: #ffffff;
-    --color-surface-high: #e4e4e7;
-    --color-surface-highest: #d4d4d8;
+    --color-surface-high: #eef2f0;
+    --color-surface-highest: #dfe5e2;
   }
 }
 
@@ -34,12 +34,12 @@ body {
   font-family: var(--font-family-body), var(--font-inter), sans-serif !important;
 }
 
-/* Apply radius factor to custom components */
+/* Apply radius factor to custom components (preserving circular buttons) */
 .rounded-theme,
-button,
-input,
-select,
-textarea,
+button:not(.rounded-full):not(.rounded-xl):not(.rounded-2xl),
+input:not(.rounded-full):not(.rounded-xl),
+select:not(.rounded-xl),
+textarea:not(.rounded-xl),
 [class*="rounded-lg"],
 [class*="rounded-md"] {
   border-radius: var(--radius-factor) !important;
@@ -168,29 +168,27 @@ button:focus {
   box-shadow: none !important;
 }
 
-/* Modais Modernos com Cantos Arredondados e Efeito Vidro (Glassmorphism) */
-.bg-surface-container.border.border-surface-highest.rounded-xl,
+/* Cards e Modais Modernos com Elevação Sutil (Quiet Luxury) */
 .bg-surface-container.border.border-surface-highest.rounded-2xl,
 .bg-surface-container.border.rounded-2xl {
-  background: rgba(10, 20, 16, 0.8) !important; /* Verde escuro translúcido */
+  background: rgba(15, 23, 19, 0.92) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.08) !important;
-  border-radius: 1.25rem !important; /* Cantos arredondados modernos */
-  transition: all 0.3s ease-in-out !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  border-radius: 1rem !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease !important;
 }
 
 /* Modais no Tema Claro */
-.light-theme .bg-surface-container.border.border-surface-highest.rounded-xl,
 .light-theme .bg-surface-container.border.border-surface-highest.rounded-2xl,
 .light-theme .bg-surface-container.border.rounded-2xl {
-  background: rgba(255, 255, 255, 0.82) !important; /* Branco jateado translúcido */
-  border-color: rgba(0, 0, 0, 0.06) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border-color: rgba(15, 23, 20, 0.08) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.4) !important;
-  border-radius: 1.25rem !important;
+  box-shadow: 0 14px 36px rgba(15, 23, 20, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.6) !important;
+  border-radius: 1rem !important;
 }
 
 /* Painel de Vidro (Glassmorphism) para Overlays e Loadings */
