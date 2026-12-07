@@ -16,6 +16,8 @@ import {
   Smartphone,
   MessageSquare,
   Settings,
+  CreditCard,
+  Video,
 } from 'lucide-react';
 
 interface ManualPin {
@@ -46,45 +48,47 @@ const MANUAL_MODULES: ManualModule[] = [
     id: 'dashboard',
     targetTab: 'dashboard',
     category: 'Módulo 1 • Visão Geral',
-    title: 'Dashboard Executivo & Metas',
-    summary: 'Acompanhe alunos ativos, protocolos criados no mês, faturamento real, inadimplência e ranking de assiduidade em um único painel.',
+    title: 'Dashboard Executivo, Metas & Tema',
+    summary:
+      'Acompanhe alunos ativos, protocolos do mês, faturamento real, inadimplência, assiduidade e personalize sua visualização com menu recolhível e troca instantânea de tema.',
     mockupCaption: 'Painel Inicial — Clique nos números 1, 2 e 3',
     icon: <LayoutDashboard className="w-4 h-4" />,
     pins: [
       {
         title: 'Cards Executivos em Tempo Real',
-        desc: 'Os 4 indicadores puxam automaticamente dados reais do Supabase: total de alunos ativos, protocolos do mês, receita confirmada e taxa de inadimplência.',
+        desc: 'Os 4 indicadores puxam automaticamente dados do Supabase: alunos ativos, protocolos do mês, receita confirmada e taxa de inadimplência.',
       },
       {
-        title: 'Gráfico Duplo (Faturamento x Cargas)',
-        desc: 'Alterne entre o balanço financeiro mensal (Recebido vs Pendente) e a curva de progressão de carga média da consultoria.',
+        title: 'Gráfico Duplo + Meta Mensal',
+        desc: 'Alterne entre Faturamento Anual e Cargas do Time. No card ao lado, clique em "Ajustar meta" para definir o valor-alvo mensal e acompanhar o progresso.',
       },
       {
-        title: 'Meta Mensal com Edição Discreta',
-        desc: 'Clique em "Ajustar meta" para definir o valor-alvo do mês. A barra de progresso avança automaticamente conforme as mensalidades são marcadas como pagas.',
+        title: 'Tema Claro/Escuro (1 Clique) & Menu Recolhível',
+        desc: 'Clique 1 vez no ícone ☀️/🌙 no topo para alternar instantaneamente entre Tema Claro e Escuro, e recolha a barra lateral sempre que quiser mais espaço em tela.',
       },
     ],
   },
   {
     id: 'alunos',
     targetTab: 'alunos',
-    category: 'Módulo 2 • Gestão de Alunos',
-    title: 'Ficha do Aluno, Anamnese & Postura',
-    summary: 'Centralize cadastro completo, histórico clínico, metas corporais, fotos posturais com grade geométrica e gere o Link Público do aluno.',
+    category: 'Módulo 2 • Gestão Clínica',
+    title: 'Alunos, Anamnese, Postura & Inspeções',
+    summary:
+      'Centralize ficha completa do aluno, anamnese clínica, fotos posturais com grade calibrável, inspeções de campo (peso, % gordura, medidas) e Link Público.',
     mockupCaption: 'Ficha do Aluno — Clique nos números 1, 2 e 3',
     icon: <Users className="w-4 h-4" />,
     pins: [
       {
         title: 'Link Público do Aluno (Sem Login)',
-        desc: 'Cada aluno recebe um link exclusivo com token seguro. Compartilhe no WhatsApp para que ele acompanhe treinos, evolução e agende retornos direto no celular.',
+        desc: 'Cada aluno tem um link exclusivo com token seguro. Envie pelo WhatsApp para ele acessar treinos, gráficos de evolução e agendamentos direto do celular.',
       },
       {
         title: 'Anamnese Integrada ao Clinical Guard IA',
-        desc: 'Lesões, cirurgias e restrições cadastradas aqui são lidas automaticamente pela IA ao prescrever treinos, bloqueando exercícios contraindicados.',
+        desc: 'Restrições médicas, cirurgias e lesões registradas aqui são lidas automaticamente pela IA ao prescrever treinos, bloqueando movimentos de risco.',
       },
       {
-        title: 'Avaliação Postural & Laudo em PDF',
-        desc: 'Envie fotos de Frente, Costas e Perfil, use a linha de prumo calibrável e exporte relatórios em PDF com a logo da sua consultoria.',
+        title: 'Avaliação Postural, Inspeções & Laudo PDF',
+        desc: 'Suba fotos de Frente, Costas e Perfil com linha de prumo, registre novas avaliações na aba Inspeções e gere laudos completos em PDF com sua marca.',
       },
     ],
   },
@@ -93,70 +97,118 @@ const MANUAL_MODULES: ManualModule[] = [
     targetTab: 'protocolos',
     category: 'Módulo 3 • Prescrição Inteligente',
     title: 'Criador de Treinos com IA',
-    summary: 'Monte fichas personalizadas (Full Body, AB, ABC, ABCD, ABCDE) com inteligência artificial e validação clínica automática.',
+    summary:
+      'Monte protocolos completos (Full Body, AB, ABC, ABCD, ABCDE) com inteligência artificial, validação clínica automática e integração com sua Biblioteca de vídeos.',
     mockupCaption: 'Gerador de Protocolos IA — Clique nos números 1 e 2',
     icon: <Dumbbell className="w-4 h-4" />,
     pins: [
       {
         title: 'AI Clinical Guard (Segurança Clínica)',
-        desc: 'Antes de gerar os exercícios, o sistema lê a anamnese do aluno (ex.: condromalácia ou hérnia lombar) e substitui movimentos de risco por alternativas seguras.',
+        desc: 'Antes de sugerir exercícios, a IA analisa a anamnese do aluno (ex.: condromalácia ou hérnia lombar) e adapta a prescrição com segurança.',
       },
       {
-        title: 'Vídeos da Biblioteca + Notificação Automática',
-        desc: 'Exercícios cadastrados na aba Biblioteca exibem vídeo demonstrativo no portal do aluno. Ao salvar, você pode notificar via Telegram ou WhatsApp.',
+        title: 'Vídeos Vinculados + Notificação ao Salvar',
+        desc: 'Os exercícios cadastrados na Biblioteca aparecem com vídeo demonstrativo no portal do aluno. Ao salvar, você pode notificá-lo via Telegram ou WhatsApp.',
+      },
+    ],
+  },
+  {
+    id: 'biblioteca',
+    targetTab: 'biblioteca',
+    category: 'Módulo 4 • Catálogo & Mídia',
+    title: 'Biblioteca & Catálogo Inicial (27 Exercícios)',
+    summary:
+      'Organize exercícios por modalidade (Pernas, Glúteo, Peito, Costas, Ombros, Braços, Abdômen, Cardio e Outros) com vídeos do YouTube/Vimeo ou upload direto.',
+    mockupCaption: 'Biblioteca de Exercícios — Clique nos números 1 e 2',
+    icon: <Video className="w-4 h-4" />,
+    pins: [
+      {
+        title: 'Catálogo Inicial em 1 Clique (27 Exercícios)',
+        desc: 'Clique em "Carregar Catálogo Inicial (27)" para preencher automaticamente todas as 9 modalidades com 3 exercícios cada — sem duplicar nada e disponível para toda a equipe e novos usuários.',
+      },
+      {
+        title: 'Vídeos por Link ou Upload Direto (MP4/MOV)',
+        desc: 'Cadastre links do YouTube/Shorts/Vimeo ou envie vídeos curtos direto para o Storage do Supabase; eles aparecem automaticamente nas fichas do aluno.',
       },
     ],
   },
   {
     id: 'portal',
     targetTab: 'alunos',
-    category: 'Módulo 4 • Experiência do Aluno',
+    category: 'Módulo 5 • Experiência do Aluno',
     title: 'Portal do Aluno & Modo Offline (PWA)',
-    summary: 'O aluno marca exercícios concluídos mesmo sem internet, confirma ciência do cronograma e solicita agendamentos de retorno.',
+    summary:
+      'O aluno marca exercícios concluídos mesmo sem internet na academia, confirma ciência do cronograma e solicita agendamentos de retorno.',
     mockupCaption: 'Portal Mobile do Aluno — Clique nos números 1 e 2',
     icon: <Smartphone className="w-4 h-4" />,
     pins: [
       {
         title: 'Check-in Offline com Sincronização Automática',
-        desc: 'Mesmo em academias sem sinal, o aluno marca os exercícios no celular. Quando a conexão volta, tudo sincroniza e atualiza o Ranking Arena Elite.',
+        desc: 'Mesmo sem sinal de internet, o aluno marca os exercícios concluídos no celular. Ao reconectar, tudo sincroniza e atualiza o Ranking Arena Elite.',
       },
       {
         title: 'Agenda de Retorno Interativa',
-        desc: 'O aluno solicita data e horário de reavaliação pelo portal. Você recebe alerta no sino de notificações para confirmar ou sugerir outro horário.',
+        desc: 'Quando o aluno solicita data/horário de reavaliação pelo portal, você recebe notificação no sino do topo para confirmar ou sugerir outro horário.',
       },
     ],
   },
   {
     id: 'chat',
     targetTab: 'chat',
-    category: 'Módulo 5 • Comunicação',
+    category: 'Módulo 6 • Comunicação',
     title: 'Central de Chat em Tempo Real',
-    summary: 'Atenda alunos direto no sistema com envio de texto, imagem, áudio, reações, edição de mensagens e avaliação de atendimento.',
-    mockupCaption: 'Chat Interno em Tempo Real — Clique no ponto 1',
+    summary:
+      'Converse com cada aluno dentro do próprio sistema por texto, imagem e áudio — com reações, edição de mensagens e avaliação do atendimento.',
+    mockupCaption: 'Chat Interno em Tempo Real — Clique nos números 1 e 2',
     icon: <MessageSquare className="w-4 h-4" />,
     pins: [
       {
-        title: 'Atendimento Centralizado em Tempo Real',
-        desc: 'Mensagens chegam instantaneamente via Supabase Realtime, com contador de não lidas na barra lateral e no sino do topo.',
+        title: 'Mensagens em Tempo Real (Texto, Foto e Áudio)',
+        desc: 'As mensagens chegam instantaneamente via Supabase Realtime, com contador de não lidas na barra lateral e no sino de notificações.',
+      },
+      {
+        title: 'Reações, Respostas e Avaliação',
+        desc: 'Responda mensagens específicas, reaja com emojis, edite ou apague se necessário e acompanhe a nota de satisfação do aluno no cabeçalho da sala.',
+      },
+    ],
+  },
+  {
+    id: 'financeiro',
+    targetTab: 'financeiro',
+    category: 'Módulo 7 • Controle Financeiro',
+    title: 'Financeiro, Mensalidades & Custos',
+    summary:
+      'Gerencie mensalidades por aluno, despesas operacionais, lucro líquido mensal, alertas visuais de atraso e envio rápido de cobrança via WhatsApp.',
+    mockupCaption: 'Painel Financeiro — Clique nos números 1 e 2',
+    icon: <CreditCard className="w-4 h-4" />,
+    pins: [
+      {
+        title: 'Receitas, Custos e Lucro Líquido',
+        desc: 'Registre mensalidades (Mensal, Trimestral, Semestral, Anual) e custos fixos (aluguel, marketing, ferramentas) para ver seu resultado real no Dashboard.',
+      },
+      {
+        title: 'Alerta de Atraso & Cobrança Rápida',
+        desc: 'Faturas vencidas ganham destaque vermelho automático e botão direto para enviar lembrete amigável no WhatsApp do aluno ou marcar como pago em 1 clique.',
       },
     ],
   },
   {
     id: 'config',
     targetTab: 'config',
-    category: 'Módulo 6 • White-Label & Gestão',
+    category: 'Módulo 8 • White-Label & Gestão',
     title: 'Marca Própria, Equipe & Dados Demo',
-    summary: 'Personalize logo, cores e fontes da consultoria, gerencie contas de treinadores, integre o Telegram e carregue dados de demonstração.',
+    summary:
+      'Personalize logo, cores e fontes da consultoria, crie contas de treinadores com validade, integre notificações no Telegram e gerencie dados de demonstração.',
     mockupCaption: 'Painel de Configurações — Clique nos números 1 e 2',
     icon: <Settings className="w-4 h-4" />,
     pins: [
       {
-        title: 'Identidade Visual White-Label',
-        desc: 'Configure nome, especialidade, logo e cores da sua marca. Tudo se reflete no painel, nos PDFs exportados e no Portal Público do Aluno.',
+        title: 'Identidade Visual White-Label + Telegram',
+        desc: 'Configure nome, especialidade, logo e paleta de cores (aplicados ao painel, PDFs e Portal do Aluno) e conecte seu Bot do Telegram para avisos automáticos.',
       },
       {
-        title: 'Equipe + Ambiente de Demonstração',
-        desc: 'Crie contas com perfil Treinador ou Administrador (com data de validade) e use o bloco "Ambiente de Demonstração" para carregar ou limpar dados [DEMO] com 1 clique.',
+        title: 'Equipe + Ambiente de Demonstração ([DEMO])',
+        desc: 'Adicione Treinadores ou Administradores com data de validade e use o bloco "Ambiente de Demonstração" para carregar ou limpar alunos/treinos/faturas [DEMO] com 1 clique.',
       },
     ],
   },
@@ -192,7 +244,8 @@ export default function ManualView({ onNavigate, userRole }: ManualViewProps) {
   const activeMod = MANUAL_MODULES[activeModIdx];
   const activePin = activeMod.pins[Math.min(activePinIdx, activeMod.pins.length - 1)];
   const isCompleted = completedIds.includes(activeMod.id);
-  const progressPct = Math.round((completedIds.length / MANUAL_MODULES.length) * 100);
+  const validCompletedCount = completedIds.filter((id) => MANUAL_MODULES.some((m) => m.id === id)).length;
+  const progressPct = Math.round((validCompletedCount / MANUAL_MODULES.length) * 100);
 
   const filteredModules = MANUAL_MODULES.map((mod, idx) => ({ mod, idx })).filter(({ mod }) => {
     if (!searchQuery.trim()) return true;
@@ -218,7 +271,8 @@ export default function ManualView({ onNavigate, userRole }: ManualViewProps) {
   };
 
   const handleTryInPractice = () => {
-    const restricted = activeMod.targetTab === 'config' && userRole !== 'Desenvolvedor' && userRole !== 'Administrador';
+    const isAdminOrDev = userRole === 'Desenvolvedor' || userRole === 'Administrador';
+    const restricted = (activeMod.targetTab === 'config' || activeMod.targetTab === 'financeiro') && !isAdminOrDev;
     onNavigate(restricted ? 'dashboard' : activeMod.targetTab);
   };
 
@@ -245,6 +299,10 @@ export default function ManualView({ onNavigate, userRole }: ManualViewProps) {
       case 'dashboard':
         return (
           <div className="space-y-3">
+            <div className="flex items-center justify-between p-2.5 rounded-xl bg-surface-container border border-surface-highest/80 relative">
+              <span className="text-[11px] font-medium text-zinc-400">Topbar Limpa • Menu Recolhível + ☀️/🌙 Tema 1-Clique</span>
+              {renderPinButton(2, 'shrink-0')}
+            </div>
             <div className="grid grid-cols-3 gap-2.5 relative">
               <div className="p-3 rounded-xl bg-surface-container border border-surface-highest/80">
                 <div className="text-[11px] text-zinc-400">Alunos Ativos</div>
@@ -261,19 +319,18 @@ export default function ManualView({ onNavigate, userRole }: ManualViewProps) {
               {renderPinButton(0, 'absolute -top-2.5 left-1/4')}
             </div>
             <div className="grid grid-cols-12 gap-2.5">
-              <div className="col-span-7 p-3 rounded-xl bg-surface-container border border-surface-highest/80 relative h-24 flex items-end gap-2">
-                <div className="flex-1 h-8 rounded-t bg-surface-high" />
+              <div className="col-span-7 p-3 rounded-xl bg-surface-container border border-surface-highest/80 h-20 flex items-end gap-2">
+                <div className="flex-1 h-7 rounded-t bg-surface-high" />
+                <div className="flex-1 h-10 rounded-t bg-surface-high" />
                 <div className="flex-1 h-12 rounded-t bg-surface-high" />
-                <div className="flex-1 h-14 rounded-t bg-surface-high" />
-                <div className="flex-1 h-16 rounded-t bg-primary" />
-                {renderPinButton(1, 'absolute top-2 right-2')}
+                <div className="flex-1 h-14 rounded-t bg-primary" />
               </div>
               <div className="col-span-5 p-3 rounded-xl bg-surface-container border border-surface-highest/80 relative flex flex-col justify-between">
                 <div className="text-xs font-semibold text-white">Meta Mensal • 85%</div>
                 <div className="h-2 rounded-full bg-surface-high overflow-hidden">
                   <div className="h-full w-4/5 rounded-full bg-primary" />
                 </div>
-                {renderPinButton(2, 'absolute -top-2 -right-2')}
+                {renderPinButton(1, 'absolute -top-2 -right-2')}
               </div>
             </div>
           </div>
@@ -304,8 +361,8 @@ export default function ManualView({ onNavigate, userRole }: ManualViewProps) {
                 {renderPinButton(1, 'absolute top-2 right-2')}
               </div>
               <div className="p-3.5 rounded-xl bg-surface-container border border-surface-highest/80 relative">
-                <div className="text-xs font-semibold text-white mb-1">Avaliação Postural</div>
-                <p className="text-xs text-zinc-400">Frente, Costas e Perfil com grade + PDF</p>
+                <div className="text-xs font-semibold text-white mb-1">Postura, Inspeções &amp; PDF</div>
+                <p className="text-xs text-zinc-400">3 ângulos + composição corporal + laudo PDF</p>
                 {renderPinButton(2, 'absolute top-2 right-2')}
               </div>
             </div>
@@ -336,6 +393,30 @@ export default function ManualView({ onNavigate, userRole }: ManualViewProps) {
           </div>
         );
 
+      case 'biblioteca':
+        return (
+          <div className="space-y-3">
+            <div className="p-4 rounded-xl bg-surface-container border border-primary/35 relative flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold text-primary flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" /> Carregar Catálogo Inicial (27)
+                </div>
+                <p className="text-xs text-zinc-400 mt-1">
+                  Pernas • Glúteo • Peito • Costas • Ombros • Braços • Abdômen • Cardio • Outros
+                </p>
+              </div>
+              {renderPinButton(0, 'shrink-0')}
+            </div>
+            <div className="p-4 rounded-xl bg-surface-container border border-surface-highest/80 relative flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-semibold text-white">Agachamento Livre • Vídeo + Instruções</div>
+                <p className="text-xs text-zinc-400 mt-1">Suporte a YouTube/Shorts, Vimeo ou upload direto de MP4/MOV</p>
+              </div>
+              {renderPinButton(1, 'shrink-0')}
+            </div>
+          </div>
+        );
+
       case 'portal':
         return (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -360,14 +441,48 @@ export default function ManualView({ onNavigate, userRole }: ManualViewProps) {
 
       case 'chat':
         return (
-          <div className="p-4 rounded-xl bg-surface-container border border-surface-highest/80 relative space-y-2.5">
-            <div className="text-xs px-3 py-2 rounded-xl bg-surface-high text-zinc-200 max-w-[80%]">
-              Coach, senti um leve incômodo no ombro no supino, posso adaptar hoje?
+          <div className="space-y-3">
+            <div className="p-4 rounded-xl bg-surface-container border border-surface-highest/80 relative space-y-2.5">
+              <div className="text-xs px-3 py-2 rounded-xl bg-surface-high text-zinc-200 max-w-[80%]">
+                Coach, senti um leve incômodo no ombro no supino, posso adaptar hoje?
+              </div>
+              <div className="text-xs px-3 py-2 rounded-xl bg-primary/15 border border-primary/30 text-primary max-w-[80%] ml-auto">
+                Ótimo avisar! Troque para halteres com pegada neutra e reduza 15% da carga.
+              </div>
+              {renderPinButton(0, 'absolute top-2.5 right-2.5')}
             </div>
-            <div className="text-xs px-3 py-2 rounded-xl bg-primary/15 border border-primary/30 text-primary max-w-[80%] ml-auto">
-              Ótimo avisar! Troque para halteres com pegada neutra e reduza 15% da carga.
+            <div className="p-3 rounded-xl bg-surface-container border border-surface-highest/80 relative flex items-center justify-between text-xs text-zinc-400">
+              <span>👍 Reações &bull; 🎙️ Mensagem de voz &bull; ⭐ Avaliação do atendimento</span>
+              {renderPinButton(1, 'shrink-0')}
             </div>
-            {renderPinButton(0, 'absolute top-2.5 right-2.5')}
+          </div>
+        );
+
+      case 'financeiro':
+        return (
+          <div className="space-y-3">
+            <div className="grid grid-cols-3 gap-2.5 relative">
+              <div className="p-3 rounded-xl bg-surface-container border border-surface-highest/80">
+                <div className="text-[11px] text-zinc-400">Recebido</div>
+                <div className="text-base font-bold text-emerald-400 tabular-nums mt-0.5">R$ 8.450</div>
+              </div>
+              <div className="p-3 rounded-xl bg-surface-container border border-surface-highest/80">
+                <div className="text-[11px] text-zinc-400">Custos</div>
+                <div className="text-base font-bold text-white tabular-nums mt-0.5">R$ 1.240</div>
+              </div>
+              <div className="p-3 rounded-xl bg-surface-container border border-surface-highest/80">
+                <div className="text-[11px] text-zinc-400">Lucro Líquido</div>
+                <div className="text-base font-bold text-primary tabular-nums mt-0.5">R$ 7.210</div>
+              </div>
+              {renderPinButton(0, 'absolute -top-2.5 right-2')}
+            </div>
+            <div className="p-3.5 rounded-xl bg-surface-container border border-red-500/30 relative flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-semibold text-white">Mensalidade em atraso • Lembrete WhatsApp</div>
+                <p className="text-xs text-zinc-400 mt-0.5">Botão direto para cobrar ou dar baixa em 1 clique</p>
+              </div>
+              {renderPinButton(1, 'shrink-0')}
+            </div>
           </div>
         );
 
@@ -375,7 +490,7 @@ export default function ManualView({ onNavigate, userRole }: ManualViewProps) {
         return (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="p-4 rounded-xl bg-surface-container border border-surface-highest/80 relative">
-              <div className="text-xs font-semibold text-white mb-2">Identidade White-Label</div>
+              <div className="text-xs font-semibold text-white mb-2">Identidade White-Label &amp; Telegram</div>
               <div className="flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-primary inline-block" />
                 <span className="w-5 h-5 rounded-full bg-surface border border-surface-highest inline-block" />
@@ -384,7 +499,7 @@ export default function ManualView({ onNavigate, userRole }: ManualViewProps) {
               {renderPinButton(0, 'absolute top-2.5 right-2.5')}
             </div>
             <div className="p-4 rounded-xl bg-surface-container border border-surface-highest/80 relative">
-              <div className="text-xs font-semibold text-white mb-1">Equipe &amp; Dados Demo</div>
+              <div className="text-xs font-semibold text-white mb-1">Equipe &amp; Dados Demo [DEMO]</div>
               <p className="text-xs text-zinc-400">Perfis com expiração + botão de dados [DEMO] em 1 clique.</p>
               {renderPinButton(1, 'absolute top-2.5 right-2.5')}
             </div>
@@ -400,13 +515,13 @@ export default function ManualView({ onNavigate, userRole }: ManualViewProps) {
         <div>
           <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-primary/10 text-primary mb-2">
             <BookOpen className="w-3.5 h-3.5" />
-            Central de Aprendizado Interativa
+            Central de Aprendizado Interativa • Atualizado v2.1
           </div>
           <h2 className="text-xl md:text-2xl font-title font-bold text-white tracking-tight">
             Manual Interativo do Sistema
           </h2>
           <p className="text-xs md:text-sm text-zinc-400 mt-1">
-            Clique nos pontos numerados <strong className="text-primary">(1, 2, 3)</strong> sobre cada tela ilustrativa para explorar como usar cada recurso.
+            Clique nos pontos numerados <strong className="text-primary">(1, 2, 3)</strong> sobre cada tela ilustrativa para explorar todos os recursos do Elite Coach.
           </p>
         </div>
 
@@ -414,7 +529,7 @@ export default function ManualView({ onNavigate, userRole }: ManualViewProps) {
           <div className="flex items-center justify-between text-xs mb-2">
             <span className="font-semibold text-white">Seu progresso</span>
             <span className="font-bold text-primary tabular-nums">
-              {completedIds.length} / {MANUAL_MODULES.length} módulos
+              {validCompletedCount} / {MANUAL_MODULES.length} módulos
             </span>
           </div>
           <div className="w-full h-2 rounded-full bg-surface-high overflow-hidden">
