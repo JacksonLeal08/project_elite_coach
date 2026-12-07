@@ -11,11 +11,13 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'dark',
+  theme: 'light',
   toggleTheme: () => {},
 });
 
-const SURFACE_CSS_VARS = [
+const LEGACY_INLINE_VARS = [
+  '--color-primary',
+  '--color-primary-dim',
   '--color-surface',
   '--color-surface-container',
   '--color-surface-high',
@@ -26,35 +28,25 @@ function applyThemeToDom(targetTheme: Theme) {
   if (typeof window === 'undefined') return;
   const root = document.documentElement;
 
+  // Never keep direct inline --color-* overrides; theme tokens live in CSS (:root vs html.light-theme)
+  LEGACY_INLINE_VARS.forEach((cssVar) => root.style.removeProperty(cssVar));
+
   if (targetTheme === 'light') {
     root.classList.add('light-theme');
     root.style.colorScheme = 'light';
-    // Clear dark inline surface overrides synchronously so .light-theme takes effect immediately
-    SURFACE_CSS_VARS.forEach((cssVar) => root.style.removeProperty(cssVar));
   } else {
     root.classList.remove('light-theme');
     root.style.colorScheme = 'dark';
-    try {
-      const saved = localStorage.getItem('elite_coach_brand_settings');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.colorSurface) root.style.setProperty('--color-surface', parsed.colorSurface);
-        if (parsed.colorSurfaceContainer) root.style.setProperty('--color-surface-container', parsed.colorSurfaceContainer);
-        if (parsed.colorSurfaceHigh) root.style.setProperty('--color-surface-high', parsed.colorSurfaceHigh);
-        if (parsed.colorSurfaceHighest) root.style.setProperty('--color-surface-highest', parsed.colorSurfaceHighest);
-      }
-    } catch {
-      // Ignore malformed localStorage payload
-    }
   }
 }
 
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-  const [theme, setTheme] = useState<Theme>('dark');
-  const themeRef = useRef<Theme>('dark');
+  // Light theme is the default initial theme of the application
+  const [theme, setTheme] = useState<Theme>('light');
+  const themeRef = useRef<Theme>('light');
 
   useEffect(() => {
-    const savedTheme: Theme = localStorage.getItem('app_theme') === 'light' ? 'light' : 'dark';
+    const savedTheme: Theme = localStorage.getItem('app_theme') === 'dark' ? 'dark' : 'light';
     themeRef.current = savedTheme;
     applyThemeToDom(savedTheme);
     setTheme(savedTheme);
@@ -110,7 +102,6 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
         }
       );
     } catch {
-      // Ensure theme is always committed even if View Transition is aborted
       applyThemeToDom(nextTheme);
       setTheme(nextTheme);
     }

@@ -73,30 +73,25 @@ export default function App() {
     document.head.appendChild(link);
   };
 
-  const applyBrandStyles = (settings: any, currentTheme: 'dark' | 'light') => {
+  const applyBrandStyles = (settings: any, _currentTheme: 'dark' | 'light') => {
     if (typeof window === 'undefined') return;
     const root = document.documentElement;
 
-    if (currentTheme === 'light') {
-      root.style.removeProperty('--color-surface');
-      root.style.removeProperty('--color-surface-container');
-      root.style.removeProperty('--color-surface-high');
-      root.style.removeProperty('--color-surface-highest');
-      if (!settings.colorPrimary || settings.colorPrimary.toLowerCase() === '#d4af37') {
-        root.style.removeProperty('--color-primary');
-        root.style.removeProperty('--color-primary-dim');
-      } else {
-        root.style.setProperty('--color-primary', settings.colorPrimary);
-        if (settings.colorPrimaryDim) root.style.setProperty('--color-primary-dim', settings.colorPrimaryDim);
-      }
-    } else {
-      if (settings.colorPrimary) root.style.setProperty('--color-primary', settings.colorPrimary);
-      if (settings.colorPrimaryDim) root.style.setProperty('--color-primary-dim', settings.colorPrimaryDim);
-      if (settings.colorSurface) root.style.setProperty('--color-surface', settings.colorSurface);
-      if (settings.colorSurfaceContainer) root.style.setProperty('--color-surface-container', settings.colorSurfaceContainer);
-      if (settings.colorSurfaceHigh) root.style.setProperty('--color-surface-high', settings.colorSurfaceHigh);
-      if (settings.colorSurfaceHighest) root.style.setProperty('--color-surface-highest', settings.colorSurfaceHighest);
-    }
+    // Clean any legacy direct --color-* inline overrides so html.light-theme can never be overwritten
+    root.style.removeProperty('--color-primary');
+    root.style.removeProperty('--color-primary-dim');
+    root.style.removeProperty('--color-surface');
+    root.style.removeProperty('--color-surface-container');
+    root.style.removeProperty('--color-surface-high');
+    root.style.removeProperty('--color-surface-highest');
+
+    // Write white-label dark palette to --brand-* variables (used automatically by :root in dark mode only)
+    if (settings.colorPrimary) root.style.setProperty('--brand-primary', settings.colorPrimary);
+    if (settings.colorPrimaryDim) root.style.setProperty('--brand-primary-dim', settings.colorPrimaryDim);
+    if (settings.colorSurface) root.style.setProperty('--brand-surface', settings.colorSurface);
+    if (settings.colorSurfaceContainer) root.style.setProperty('--brand-surface-container', settings.colorSurfaceContainer);
+    if (settings.colorSurfaceHigh) root.style.setProperty('--brand-surface-high', settings.colorSurfaceHigh);
+    if (settings.colorSurfaceHighest) root.style.setProperty('--brand-surface-highest', settings.colorSurfaceHighest);
 
     if (settings.fontTitle) {
       loadGoogleFont(settings.fontTitle);

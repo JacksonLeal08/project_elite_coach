@@ -4,24 +4,25 @@
 
 @layer base {
   :root {
-    --color-primary: #d4af37;
-    --color-primary-dim: #b5952f;
-    --color-surface: #070b09;
-    --color-surface-container: #0f1713;
-    --color-surface-high: #16221c;
-    --color-surface-highest: #22312a;
+    --color-primary: var(--brand-primary, #d4af37);
+    --color-primary-dim: var(--brand-primary-dim, #b5952f);
+    --color-surface: var(--brand-surface, #070b09);
+    --color-surface-container: var(--brand-surface-container, #0f1713);
+    --color-surface-high: var(--brand-surface-high, #16221c);
+    --color-surface-highest: var(--brand-surface-highest, #22312a);
     --font-family-title: var(--font-montserrat), sans-serif;
     --font-family-body: var(--font-inter), sans-serif;
     --radius-factor: 0.625rem;
   }
 
+  html.light-theme,
   .light-theme {
-    --color-primary: #9a7b1c;
-    --color-primary-dim: #7c6112;
-    --color-surface: #f5f7f6;
-    --color-surface-container: #ffffff;
-    --color-surface-high: #eef2f0;
-    --color-surface-highest: #dfe5e2;
+    --color-primary: #9a7b1c !important;
+    --color-primary-dim: #7c6112 !important;
+    --color-surface: #f5f7f6 !important;
+    --color-surface-container: #ffffff !important;
+    --color-surface-high: #eef2f0 !important;
+    --color-surface-highest: #dfe5e2 !important;
   }
 }
 
@@ -125,6 +126,11 @@ body {
 .light-theme .text-\[\#dfbf80\],
 .light-theme .text-primary {
   color: #8c6d00 !important; /* Dourado/bronze mais escuro para melhor contraste e leitura */
+}
+
+.light-theme button.bg-primary,
+.light-theme a.bg-primary {
+  color: #ffffff !important;
 }
 
 .light-theme .text-\[\#00ff41\] {

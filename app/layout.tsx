@@ -62,7 +62,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport = {
-  themeColor: '#0a1410',
+  themeColor: '#f5f7f6',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -70,7 +70,28 @@ export const viewport = {
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
-    <html lang="pt-BR" className={`${inter.variable} ${montserrat.variable}`}>
+    <html lang="pt-BR" className={`${inter.variable} ${montserrat.variable} light-theme`} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var saved = localStorage.getItem('app_theme');
+                  var root = document.documentElement;
+                  if (saved === 'dark') {
+                    root.classList.remove('light-theme');
+                    root.style.colorScheme = 'dark';
+                  } else {
+                    root.classList.add('light-theme');
+                    root.style.colorScheme = 'light';
+                  }
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
+      </head>
       <body className="font-sans" suppressHydrationWarning>
         <ThemeProvider>
           {children}
