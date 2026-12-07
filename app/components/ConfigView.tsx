@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, Users, Settings, CheckCircle2, X, RotateCcw, Share2, Eye, EyeOff, Copy, HelpCircle, Info } from 'lucide-react';
+import { Zap, Users, Settings, CheckCircle2, X, RotateCcw, Share2, Eye, EyeOff, Copy, HelpCircle, Info, Database, Trash2, Sparkles } from 'lucide-react';
 import CustomAlertModal from './CustomAlertModal';
 import { generatePDFAndShare } from '../utils/pdf';
 import { User, ProfileConfig, HistoryEntry } from '../types';
 import { supabase } from '../utils/supabase';
 import { useTheme } from '../contexts/ThemeContext';
+import { clearDemoData, DemoCounts, getDemoCounts, seedDemoData } from '../utils/demoSeed';
 
 interface ConfigViewProps {
   currentUser: User | null;
@@ -89,6 +90,8 @@ export default function ConfigView({ currentUser, onUserUpdate, brandSettings, f
   const [testMessage, setTestMessage] = useState<string>('');
   const [savingToken, setSavingToken] = useState<boolean>(false);
   const [dbWarning, setDbWarning] = useState<string>('');
+  const [demoCounts, setDemoCounts] = useState<DemoCounts>({ students: 0, protocols: 0, inspections: 0, finance: 0 });
+  const [demoBusy, setDemoBusy] = useState<boolean>(false);
   
   const [profile, setProfile] = useState<ProfileConfig>(() => {
     if (brandSettings) {
@@ -504,11 +507,61 @@ export default function ConfigView({ currentUser, onUserUpdate, brandSettings, f
     }
   };
 
+  const refreshDemoCounts = async () => {
+    try {
+      const counts = await getDemoCounts();
+      setDemoCounts(counts);
+    } catch (e) {
+      console.error('Error fetching demo counts:', e);
+    }
+  };
+
+  const handleSeedDemo = async () => {
+    setDemoBusy(true);
+    try {
+      const result = await seedDemoData();
+      if (result.counts) setDemoCounts(result.counts);
+      if (result.success) {
+        fetchHistory();
+        showCustomAlert('Ambiente Demo Ativado', result.message, 'success');
+      } else {
+        showCustomAlert('Aviso', result.message, 'info');
+      }
+    } finally {
+      setDemoBusy(false);
+    }
+  };
+
+  const handleClearDemoConfirm = () => {
+    showCustomAlert(
+      'Limpar Dados de Demonstração',
+      'Deseja remover todos os alunos, treinos, avaliações e lançamentos marcados com [DEMO]? Seus dados reais permanecerão intactos.',
+      'confirm',
+      `${demoCounts.students} aluno(s) [DEMO]`,
+      async () => {
+        setDemoBusy(true);
+        try {
+          const result = await clearDemoData();
+          setDemoCounts(result.counts);
+          fetchHistory();
+          showCustomAlert(
+            result.success ? 'Dados Demo Removidos' : 'Erro',
+            result.message,
+            result.success ? 'success' : 'error'
+          );
+        } finally {
+          setDemoBusy(false);
+        }
+      }
+    );
+  };
+
   useEffect(() => {
     fetchUsers();
     fetchHistory();
     fetchTelegramToken();
     fetchExerciseLibrary();
+    refreshDemoCounts();
   }, []);
 
   const saveProfile = async () => {
@@ -1730,6 +1783,57 @@ export default function ConfigView({ currentUser, onUserUpdate, brandSettings, f
            </>
          )}
       </div>
+
+      {/* Ambiente de Demonstração (Dados de Exemplo em 1 Clique) */}
+      {(currentUser?.role === 'Desenvolvedor' || currentUser?.role === 'Administrador') && (
+        <div className="bg-surface-container border border-surface-highest rounded-xl p-4 md:p-8 col-span-1 md:col-span-2">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-surface-highest pb-4 mb-5">
+            <div>
+              <div className="flex items-center gap-2">
+                <Database className="w-5 h-5 text-primary" />
+                <h3 className="font-title font-semibold text-lg text-white">Ambiente de Demonstração (Dados de Exemplo)</h3>
+              </div>
+              <p className="text-xs text-zinc-400 mt-1 max-w-2xl">
+                Carregue 4 alunos fictícios completos (com anamnese, metas, avaliações, treinos, ranking e financeiro) para demonstrar ou testar o sistema. Todos os itens recebem a etiqueta <strong className="text-white">[DEMO]</strong> e podem ser removidos com segurança sem afetar dados reais.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                disabled={demoBusy || demoCounts.students > 0}
+                onClick={handleSeedDemo}
+                className="px-4 py-2 rounded-xl bg-primary text-black text-xs font-semibold hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5 transition-all"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                {demoBusy ? 'Processando...' : 'Carregar Dados Demo'}
+              </button>
+              <button
+                type="button"
+                disabled={demoBusy || (demoCounts.students === 0 && demoCounts.finance === 0)}
+                onClick={handleClearDemoConfirm}
+                className="px-4 py-2 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 hover:bg-red-500/20 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1.5 transition-all"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Limpar Dados Demo
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              { label: 'Alunos [DEMO]', value: demoCounts.students },
+              { label: 'Protocolos Demo', value: demoCounts.protocols },
+              { label: 'Avaliações Físicas', value: demoCounts.inspections },
+              { label: 'Faturas & Custos', value: demoCounts.finance },
+            ].map((item) => (
+              <div key={item.label} className="p-3.5 rounded-xl bg-surface border border-surface-highest/70">
+                <div className="text-[11px] text-zinc-400">{item.label}</div>
+                <div className="text-2xl font-title font-bold text-white mt-1 tabular-nums">{item.value}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Workout history from Supabase */}
       <div className="bg-surface-container border border-surface-highest rounded-xl p-4 md:p-8 col-span-1 md:col-span-2">

@@ -1,7 +1,7 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, Search, LayoutDashboard, Users, Dumbbell, Settings, FileSpreadsheet, X, ArrowRight, BookOpen, LogOut, CreditCard, Menu, Eye, EyeOff, ArrowLeft, User as UserIcon, Activity, Trophy, Calendar, Sparkles, ChevronRight, Sun, Moon, MessageSquare, Star, Minimize2, Maximize2, ExternalLink, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { Bell, Search, LayoutDashboard, Users, Dumbbell, Settings, FileSpreadsheet, X, ArrowRight, BookOpen, LogOut, CreditCard, Menu, Eye, EyeOff, ArrowLeft, User as UserIcon, Activity, Trophy, Calendar, Sparkles, ChevronRight, Sun, Moon, MessageSquare, Star, Minimize2, Maximize2, ExternalLink, PanelLeftClose, PanelLeftOpen, HelpCircle } from 'lucide-react';
 import { ResponsiveContainer, Tooltip as RechartsTooltip, LineChart, Line, XAxis, YAxis, CartesianGrid, ReferenceLine } from 'recharts';
 import DashboardView from './components/DashboardView';
 import AlunosView from './components/AlunosView';
@@ -11,6 +11,7 @@ import InspecoesView from './components/InspecoesView';
 import ConfigView from './components/ConfigView';
 import BibliotecaView from './components/BibliotecaView';
 import FinanceiroView from './components/FinanceiroView';
+import ManualView from './components/ManualView';
 import ChatComponent from './components/ChatComponent';
 import PWAInstallBanner from './components/PWAInstallBanner';
 import OfflineIndicator from './components/OfflineIndicator';
@@ -76,15 +77,21 @@ export default function App() {
     if (typeof window === 'undefined') return;
     const root = document.documentElement;
 
-    if (settings.colorPrimary) root.style.setProperty('--color-primary', settings.colorPrimary);
-    if (settings.colorPrimaryDim) root.style.setProperty('--color-primary-dim', settings.colorPrimaryDim);
-    
     if (currentTheme === 'light') {
       root.style.removeProperty('--color-surface');
       root.style.removeProperty('--color-surface-container');
       root.style.removeProperty('--color-surface-high');
       root.style.removeProperty('--color-surface-highest');
+      if (!settings.colorPrimary || settings.colorPrimary.toLowerCase() === '#d4af37') {
+        root.style.removeProperty('--color-primary');
+        root.style.removeProperty('--color-primary-dim');
+      } else {
+        root.style.setProperty('--color-primary', settings.colorPrimary);
+        if (settings.colorPrimaryDim) root.style.setProperty('--color-primary-dim', settings.colorPrimaryDim);
+      }
     } else {
+      if (settings.colorPrimary) root.style.setProperty('--color-primary', settings.colorPrimary);
+      if (settings.colorPrimaryDim) root.style.setProperty('--color-primary-dim', settings.colorPrimaryDim);
       if (settings.colorSurface) root.style.setProperty('--color-surface', settings.colorSurface);
       if (settings.colorSurfaceContainer) root.style.setProperty('--color-surface-container', settings.colorSurfaceContainer);
       if (settings.colorSurfaceHigh) root.style.setProperty('--color-surface-high', settings.colorSurfaceHigh);
@@ -1397,6 +1404,13 @@ function MainApp({
     });
   }
 
+  navGroups.push({
+    title: 'Ajuda',
+    items: [
+      { id: 'manual', label: 'Manual Interativo', icon: <HelpCircle className="w-[18px] h-[18px] shrink-0" /> },
+    ],
+  });
+
   return (
     <div className="min-h-screen flex bg-surface relative">
       <OfflineIndicator />
@@ -1685,6 +1699,21 @@ function MainApp({
 
                 <button
                   onClick={() => {
+                    setActiveTab('manual');
+                    setShowMobileMoreMenu(false);
+                  }}
+                  className={`flex flex-col items-center justify-center p-4 rounded-xl border transition-all gap-2 text-center ${
+                    activeTab === 'manual'
+                      ? 'bg-primary/10 border-primary text-primary shadow-[0_0_10px_rgba(212,175,55,0.1)]'
+                      : 'bg-surface border-surface-highest text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  <HelpCircle className="w-5 h-5 text-primary" />
+                  <span className="text-[10px] font-bold uppercase tracking-wider">Manual</span>
+                </button>
+
+                <button
+                  onClick={() => {
                     setShowMobileMoreMenu(false);
                     setShowLogoutConfirm(true);
                   }}
@@ -1723,6 +1752,21 @@ function MainApp({
            </div>
 
            <div className="flex items-center gap-2 md:gap-2.5">
+              {/* Manual Interativo rápido na Topbar */}
+              <button
+                type="button"
+                onClick={() => setActiveTab('manual')}
+                className={`h-9 px-3 rounded-xl border transition-all flex items-center gap-2 text-xs font-medium shrink-0 ${
+                  activeTab === 'manual'
+                    ? 'bg-primary/15 border-primary/40 text-primary'
+                    : 'bg-surface-container border-surface-highest/80 hover:border-primary/40 text-zinc-300 hover:text-white'
+                }`}
+                title="Manual Interativo do Sistema"
+              >
+                <HelpCircle className="w-3.5 h-3.5 text-primary shrink-0" />
+                <span className="hidden xl:inline">Manual</span>
+              </button>
+
               {/* Assistente IA integrado na Topbar (sem botão flutuante cobrindo a tela) */}
               <button
                 type="button"
@@ -1830,6 +1874,7 @@ function MainApp({
                     {activeTab === 'financeiro' && <FinanceiroView currentUser={currentUser} />}
                     {activeTab === 'config' && <ConfigView currentUser={currentUser} onUserUpdate={(updatedUser: any) => setCurrentUser(updatedUser)} brandSettings={brandSettings} fetchBrandSettings={fetchBrandSettings} />}
                     {activeTab === 'inspecoes' && <InspecoesView currentUser={currentUser} />}
+                    {activeTab === 'manual' && <ManualView onNavigate={setActiveTab} userRole={currentUser?.role} />}
                  </motion.div>
               </AnimatePresence>
            </div>
