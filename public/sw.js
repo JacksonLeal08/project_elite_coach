@@ -1,6 +1,5 @@
-const CACHE_NAME = 'elite-coach-cache-v4';
+const CACHE_NAME = 'elite-coach-cache-v5';
 const ASSETS_TO_CACHE = [
-  '/',
   '/manifest.json',
   '/logo.png',
   '/icon-192.png',
@@ -9,30 +8,26 @@ const ASSETS_TO_CACHE = [
   '/gym-bg.png'
 ];
 
-// 1. Instalação: Pré-carregar recursos essenciais no cache
+// 1. Instalação: Pré-carregar recursos estáticos essenciais
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      console.log('[ServiceWorker] Pré-carregando App Shell no cache');
-      return cache.addAll(ASSETS_TO_CACHE);
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
   );
   self.skipWaiting();
 });
 
-// 2. Ativação: Limpar caches antigos
+// 2. Ativação: Limpar caches antigos imediatamente e assumir controle das abas/PWA
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((cacheNames) => {
-      return Promise.all(
+    caches.keys().then((cacheNames) =>
+      Promise.all(
         cacheNames.map((cacheName) => {
           if (cacheName !== CACHE_NAME) {
-            console.log('[ServiceWorker] Removendo cache antigo:', cacheName);
             return caches.delete(cacheName);
           }
         })
-      );
-    }).then(() => self.clients.claim())
+      )
+    ).then(() => self.clients.claim())
   );
 });
 
@@ -40,51 +35,62 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
 
-  // Interceptar apenas requisições HTTP/HTTPS
   if (!request.url.startsWith('http:') && !request.url.startsWith('https:')) {
     return;
   }
 
-  // Interceptar apenas requisições GET
   if (request.method !== 'GET') {
     return;
   }
 
   const url = new URL(request.url);
 
-  // Ignorar rotas de API em tempo real (Supabase e endpoints internos /api/)
+  // Nunca interceptar APIs ou Supabase em tempo real
   if (
-    url.pathname.startsWith('/api/') || 
-    request.url.includes('supabase.co') || 
+    url.pathname.startsWith('/api/') ||
+    request.url.includes('supabase.co') ||
     request.url.includes('realtime')
   ) {
     return;
   }
 
-  // Estratégia Stale-While-Revalidate com Fallback Offline para Navegação
-  event.respondWith(
-    caches.match(request, { ignoreSearch: true }).then((cachedResponse) => {
-      // Buscar versão atualizada em segundo plano
-      const fetchPromise = fetch(request)
+  // Navegações de página (HTML): Network-First para sempre receber novas versões do app/PWA
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
-            const responseToCache = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseToCache);
-            });
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           }
           return networkResponse;
         })
-        .catch((err) => {
-          console.log('[ServiceWorker] Sem conexão de rede para:', request.url);
-          // Se for uma navegação de página HTML e não houver resposta em cache direta, entregar a raiz '/'
-          if (request.mode === 'navigate') {
-            return caches.match('/', { ignoreSearch: true });
-          }
-          return null;
-        });
+        .catch(() => caches.match(request, { ignoreSearch: true }).then((cached) => cached || caches.match('/')))
+    );
+    return;
+  }
 
-      // Retornar do cache imediatamente se existir (Stale), ou aguardar a rede
+  // Chunks do Next.js (/_next/): sempre priorizar rede para evitar mismatch entre versões
+  if (url.pathname.startsWith('/_next/')) {
+    event.respondWith(
+      fetch(request).catch(() => caches.match(request))
+    );
+    return;
+  }
+
+  // Demais ativos estáticos (imagens, ícones): Stale-While-Revalidate
+  event.respondWith(
+    caches.match(request, { ignoreSearch: true }).then((cachedResponse) => {
+      const fetchPromise = fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return networkResponse;
+        })
+        .catch(() => cachedResponse);
+
       return cachedResponse || fetchPromise;
     })
   );
