@@ -1,12 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, Users, Settings, CheckCircle2, X, RotateCcw, Share2, Eye, EyeOff, Copy, HelpCircle, Info, Database, Trash2, Sparkles } from 'lucide-react';
+import { Zap, Users, Settings, CheckCircle2, X, RotateCcw, Share2, Eye, EyeOff, Copy, HelpCircle, Info, Database, Trash2, Sparkles, Download } from 'lucide-react';
 import CustomAlertModal from './CustomAlertModal';
 import { generatePDFAndShare } from '../utils/pdf';
 import { User, ProfileConfig, HistoryEntry } from '../types';
 import { supabase } from '../utils/supabase';
 import { useTheme } from '../contexts/ThemeContext';
 import { clearDemoData, DemoCounts, getDemoCounts, seedDemoData } from '../utils/demoSeed';
+import { exportFullBackupJson } from '../utils/backupExport';
+import { uploadOptimizedImage } from '../utils/mediaUpload';
 
 interface ConfigViewProps {
   currentUser: User | null;
@@ -92,6 +94,7 @@ export default function ConfigView({ currentUser, onUserUpdate, brandSettings, f
   const [dbWarning, setDbWarning] = useState<string>('');
   const [demoCounts, setDemoCounts] = useState<DemoCounts>({ students: 0, protocols: 0, inspections: 0, finance: 0 });
   const [demoBusy, setDemoBusy] = useState<boolean>(false);
+  const [exportingBackup, setExportingBackup] = useState<boolean>(false);
   
   const [profile, setProfile] = useState<ProfileConfig>(() => {
     if (brandSettings) {
@@ -556,6 +559,20 @@ export default function ConfigView({ currentUser, onUserUpdate, brandSettings, f
     );
   };
 
+  const handleExportBackup = async () => {
+    setExportingBackup(true);
+    try {
+      const result = await exportFullBackupJson();
+      showCustomAlert(
+        result.success ? 'Backup Exportado' : 'Erro no Backup',
+        result.message,
+        result.success ? 'success' : 'error'
+      );
+    } finally {
+      setExportingBackup(false);
+    }
+  };
+
   useEffect(() => {
     fetchUsers();
     fetchHistory();
@@ -605,33 +622,33 @@ export default function ConfigView({ currentUser, onUserUpdate, brandSettings, f
     }
   };
 
-  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    if (!currentUser) return;
-    
-    const reader = new FileReader();
-    reader.onloadend = async () => {
-      const base64Data = reader.result as string;
-      try {
-        const { error } = await supabase
-          .from('profiles')
-          .update({ avatar_url: base64Data })
-          .eq('id', currentUser.id);
+    if (!file || !currentUser) return;
 
-        if (error) {
-          showCustomAlert('Erro', 'Erro ao salvar foto de perfil: ' + error.message, 'error');
-        } else {
-          const updatedUser = { ...currentUser, avatar_url: base64Data };
-          if (onUserUpdate) onUserUpdate(updatedUser);
-          showCustomAlert('Sucesso', 'Foto do perfil atualizada com sucesso!', 'success');
-        }
-      } catch (err: any) {
-        console.error(err);
-        showCustomAlert('Erro', 'Erro inesperado ao salvar foto do perfil.', 'error');
+    try {
+      const { url } = await uploadOptimizedImage(file, {
+        folder: `profiles/${currentUser.id}`,
+        maxDimension: 512,
+        quality: 0.85,
+      });
+
+      const { error } = await supabase
+        .from('profiles')
+        .update({ avatar_url: url })
+        .eq('id', currentUser.id);
+
+      if (error) {
+        showCustomAlert('Erro', 'Erro ao salvar foto de perfil: ' + error.message, 'error');
+      } else {
+        const updatedUser = { ...currentUser, avatar_url: url };
+        if (onUserUpdate) onUserUpdate(updatedUser);
+        showCustomAlert('Sucesso', 'Foto do perfil otimizada e atualizada com sucesso!', 'success');
       }
-    };
-    reader.readAsDataURL(file);
+    } catch (err: any) {
+      console.error(err);
+      showCustomAlert('Erro', err?.message || 'Erro inesperado ao salvar foto do perfil.', 'error');
+    }
   };
 
   const handleDeleteAvatar = async () => {
@@ -1798,6 +1815,15 @@ export default function ConfigView({ currentUser, onUserUpdate, brandSettings, f
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                disabled={exportingBackup}
+                onClick={handleExportBackup}
+                className="px-4 py-2 rounded-xl bg-surface border border-primary/35 text-primary hover:bg-primary/10 disabled:opacity-40 text-xs font-semibold flex items-center gap-1.5 transition-all"
+              >
+                <Download className="w-3.5 h-3.5" />
+                {exportingBackup ? 'Gerando JSON...' : 'Exportar Backup (.json)'}
+              </button>
               <button
                 type="button"
                 disabled={demoBusy || demoCounts.students > 0}

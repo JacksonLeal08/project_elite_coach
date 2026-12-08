@@ -1,20 +1,35 @@
 'use client';
 import React, { useState, useEffect, useRef } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Bell, Search, LayoutDashboard, Users, Dumbbell, Settings, FileSpreadsheet, X, ArrowRight, BookOpen, LogOut, CreditCard, Menu, Eye, EyeOff, ArrowLeft, User as UserIcon, Activity, Trophy, Calendar, Sparkles, ChevronRight, Sun, Moon, MessageSquare, Star, Minimize2, Maximize2, ExternalLink, PanelLeftClose, PanelLeftOpen, HelpCircle } from 'lucide-react';
 import { ResponsiveContainer, Tooltip as RechartsTooltip, LineChart, Line, XAxis, YAxis, CartesianGrid, ReferenceLine } from 'recharts';
 import DashboardView from './components/DashboardView';
-import AlunosView from './components/AlunosView';
-import CentralChatView from './components/CentralChatView';
-import ProtocolosView from './components/ProtocolosView';
-import InspecoesView from './components/InspecoesView';
-import ConfigView from './components/ConfigView';
-import BibliotecaView from './components/BibliotecaView';
-import FinanceiroView from './components/FinanceiroView';
-import ManualView from './components/ManualView';
 import ChatComponent from './components/ChatComponent';
 import PWAInstallBanner from './components/PWAInstallBanner';
 import OfflineIndicator from './components/OfflineIndicator';
+import TabErrorBoundary from './components/TabErrorBoundary';
+
+const TabLoadingFallback = () => (
+  <div className="space-y-4 animate-pulse max-w-[1360px] mx-auto py-4">
+    <div className="h-8 w-56 rounded-xl bg-surface-container border border-surface-highest/60" />
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="h-32 rounded-xl bg-surface-container border border-surface-highest/60" />
+      <div className="h-32 rounded-xl bg-surface-container border border-surface-highest/60" />
+      <div className="h-32 rounded-xl bg-surface-container border border-surface-highest/60" />
+    </div>
+    <div className="h-64 rounded-xl bg-surface-container border border-surface-highest/60" />
+  </div>
+);
+
+const AlunosView = dynamic(() => import('./components/AlunosView'), { loading: TabLoadingFallback });
+const CentralChatView = dynamic(() => import('./components/CentralChatView'), { loading: TabLoadingFallback });
+const ProtocolosView = dynamic(() => import('./components/ProtocolosView'), { loading: TabLoadingFallback });
+const InspecoesView = dynamic(() => import('./components/InspecoesView'), { loading: TabLoadingFallback });
+const ConfigView = dynamic(() => import('./components/ConfigView'), { loading: TabLoadingFallback });
+const BibliotecaView = dynamic(() => import('./components/BibliotecaView'), { loading: TabLoadingFallback });
+const FinanceiroView = dynamic(() => import('./components/FinanceiroView'), { loading: TabLoadingFallback });
+const ManualView = dynamic(() => import('./components/ManualView'), { loading: TabLoadingFallback });
 import { supabase } from './utils/supabase';
 import { User } from './types';
 import { getOfflineQueue, queueOfflineOperation, runOfflineSync } from './utils/offline';
@@ -1838,6 +1853,7 @@ function MainApp({
                    exit={{ opacity: 0, y: -10 }} 
                    transition={{ duration: 0.2 }}
                  >
+                  <TabErrorBoundary key={`err-${activeTab}`} tabName={activeTab}>
                     {activeTab === 'dashboard' && <DashboardView currentUser={currentUser} />}
                     {activeTab === 'chat' && (
                       <CentralChatView 
@@ -1870,6 +1886,7 @@ function MainApp({
                     {activeTab === 'config' && <ConfigView currentUser={currentUser} onUserUpdate={(updatedUser: any) => setCurrentUser(updatedUser)} brandSettings={brandSettings} fetchBrandSettings={fetchBrandSettings} />}
                     {activeTab === 'inspecoes' && <InspecoesView currentUser={currentUser} />}
                     {activeTab === 'manual' && <ManualView onNavigate={setActiveTab} userRole={currentUser?.role} />}
+                  </TabErrorBoundary>
                  </motion.div>
               </AnimatePresence>
            </div>

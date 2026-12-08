@@ -4,6 +4,7 @@ import { ChevronRight, ChevronLeft, Award, CheckCircle2, Camera, Plus, X, Messag
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, LineChart, Line, XAxis, YAxis, CartesianGrid, ReferenceLine } from 'recharts';
 import { Student, User, Anamnesis, StudentGoal } from '../types';
 import { supabase } from '../utils/supabase';
+import { uploadOptimizedImage } from '../utils/mediaUpload';
 import { exportAnamnesisPDF, exportPosturePDF, exportEvolutionPDF, exportFrequencyPDF } from '../utils/pdf';
 import { queueOfflineOperation, runOfflineSync } from '../utils/offline';
 import CustomAlertModal from './CustomAlertModal';
@@ -1289,7 +1290,7 @@ export default function AlunosView({
       const ctx = canvasRef.current.getContext('2d');
       if (ctx) {
         ctx.drawImage(videoRef.current, 0, 0, 640, 480);
-        const photoData = canvasRef.current.toDataURL('image/png');
+        const photoData = canvasRef.current.toDataURL('image/webp', 0.82);
         if (captureTarget === 'evolution') {
           setPhoto(photoData);
           savePhoto(photoData);
@@ -1356,35 +1357,45 @@ export default function AlunosView({
     );
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, target: 'evolution' | 'front' | 'back' | 'side') => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, target: 'evolution' | 'front' | 'back' | 'side') => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const base64Data = reader.result as string;
+    try {
+      const { url } = await uploadOptimizedImage(file, {
+        folder: `students/${selectedStudent?.id || 'general'}/${target}`,
+        maxDimension: 1200,
+        quality: 0.82,
+      });
       if (target === 'evolution') {
-        setPhoto(base64Data);
-        savePhoto(base64Data);
+        setPhoto(url);
+        savePhoto(url);
       } else {
-        savePosturePhoto(target, base64Data);
+        savePosturePhoto(target, url);
       }
-    };
-    reader.readAsDataURL(file);
+    } catch (err: any) {
+      console.error('Error uploading student photo:', err);
+      showCustomAlert('Erro', err?.message || 'Erro ao otimizar ou enviar foto.', 'error');
+    }
   };
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>, isEdit: boolean) => {
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>, isEdit: boolean) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const base64 = reader.result as string;
+    try {
+      const { url } = await uploadOptimizedImage(file, {
+        folder: 'students/avatars',
+        maxDimension: 512,
+        quality: 0.82,
+      });
       if (isEdit) {
-        setEditStudent(prev => ({ ...prev, photo_avatar_url: base64 }));
+        setEditStudent(prev => ({ ...prev, photo_avatar_url: url }));
       } else {
-        setNewStudent(prev => ({ ...prev, photo_avatar_url: base64 }));
+        setNewStudent(prev => ({ ...prev, photo_avatar_url: url }));
       }
-    };
-    reader.readAsDataURL(file);
+    } catch (err: any) {
+      console.error('Error uploading student avatar:', err);
+      showCustomAlert('Erro', err?.message || 'Erro ao processar foto do aluno.', 'error');
+    }
   };
 
   const handleAddStudentSubmit = async (e: React.FormEvent) => {

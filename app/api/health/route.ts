@@ -28,7 +28,8 @@ export async function GET() {
 
     const { error } = await client
       .from('system_settings')
-      .select('key', { count: 'exact', head: true });
+      .select('key', { count: 'exact', head: true })
+      .like('key', 'brand_%');
 
     if (error) {
       console.error('Supabase health check failed:', error.message);

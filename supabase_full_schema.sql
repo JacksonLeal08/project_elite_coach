@@ -765,14 +765,14 @@ DROP POLICY IF EXISTS "profiles_anon_read_coach" ON public.profiles;
 CREATE POLICY "profiles_anon_read_coach"
   ON public.profiles FOR SELECT TO anon USING (true);
 
--- 6.3 system_settings (autenticados editam; anon lê branding, /api/health e Telegram route)
+-- 6.3 system_settings (autenticados editam; anon lê apenas chaves brand_* de identidade visual)
 DROP POLICY IF EXISTS "system_settings_authenticated_all" ON public.system_settings;
 CREATE POLICY "system_settings_authenticated_all"
   ON public.system_settings FOR ALL TO authenticated USING (true) WITH CHECK (true);
 
 DROP POLICY IF EXISTS "system_settings_anon_read" ON public.system_settings;
 CREATE POLICY "system_settings_anon_read"
-  ON public.system_settings FOR SELECT TO anon USING (true);
+  ON public.system_settings FOR SELECT TO anon USING (key LIKE 'brand_%');
 
 -- 6.4 exercise_library (autenticados editam; anon lê vídeos no portal do aluno)
 DROP POLICY IF EXISTS "exercise_library_authenticated_all" ON public.exercise_library;
@@ -812,7 +812,8 @@ CREATE POLICY "chat_messages_all_access"
 INSERT INTO storage.buckets (id, name, public)
 VALUES
   ('exercise-videos', 'exercise-videos', true),
-  ('chat-attachments', 'chat-attachments', true)
+  ('chat-attachments', 'chat-attachments', true),
+  ('student-media', 'student-media', true)
 ON CONFLICT (id) DO UPDATE SET public = true;
 
 -- exercise-videos: leitura pública, upload/gestão por autenticados
@@ -846,6 +847,27 @@ DROP POLICY IF EXISTS "chat_attachments_public_insert" ON storage.objects;
 CREATE POLICY "chat_attachments_public_insert"
   ON storage.objects FOR INSERT TO anon, authenticated
   WITH CHECK (bucket_id = 'chat-attachments');
+
+-- student-media: fotos otimizadas (WebP) de alunos, postura, avatares e logo
+DROP POLICY IF EXISTS "student_media_public_read" ON storage.objects;
+CREATE POLICY "student_media_public_read"
+  ON storage.objects FOR SELECT TO anon, authenticated
+  USING (bucket_id = 'student-media');
+
+DROP POLICY IF EXISTS "student_media_auth_insert" ON storage.objects;
+CREATE POLICY "student_media_auth_insert"
+  ON storage.objects FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'student-media');
+
+DROP POLICY IF EXISTS "student_media_auth_update" ON storage.objects;
+CREATE POLICY "student_media_auth_update"
+  ON storage.objects FOR UPDATE TO authenticated
+  USING (bucket_id = 'student-media');
+
+DROP POLICY IF EXISTS "student_media_auth_delete" ON storage.objects;
+CREATE POLICY "student_media_auth_delete"
+  ON storage.objects FOR DELETE TO authenticated
+  USING (bucket_id = 'student-media');
 
 -- ----------------------------------------------------------------------------
 -- 8. REALTIME (CHAT INTERNO)
