@@ -1860,6 +1860,11 @@ function MainApp({
                         currentUser={currentUser} 
                         unreadStudents={unreadStudents} 
                         setQuickChatStudent={setQuickChatStudent}
+                        onOpenStudentProfile={(studentId: string) => {
+                          setRedirectStudentId(studentId);
+                          setRedirectTab('general');
+                          setActiveTab('alunos');
+                        }}
                       />
                     )}
                     {activeTab === 'alunos' && (

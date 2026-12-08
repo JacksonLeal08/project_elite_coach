@@ -5,7 +5,7 @@ export const BRANDING = {
   appUrl: 'https://elitecoach-crm.vercel.app',
   defaultAdminName: 'Diretor Técnico',
   defaultAdminEmail: 'admin@elitecoach.com',
-  version: '2.2.2',
+  version: '2.3.0',
 };
 
 export function getCanonicalAppUrl(): string {

@@ -133,6 +133,41 @@ body {
   color: #ffffff !important;
 }
 
+/* Central de Chat v2.3 — Canvas e Contraste de Balões (Dark & Light) */
+.ec-chat-canvas {
+  background-color: var(--color-surface);
+  background-image: radial-gradient(rgba(212, 175, 55, 0.06) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.light-theme .ec-chat-canvas {
+  background-color: #f5f7f6;
+  background-image: radial-gradient(rgba(15, 23, 20, 0.055) 1px, transparent 1px);
+}
+
+.ec-chat-bubble-out {
+  background-color: var(--color-primary);
+  color: #0b110e;
+}
+
+.ec-chat-bubble-out .ec-bubble-meta {
+  color: rgba(11, 17, 14, 0.7);
+}
+
+.light-theme .ec-chat-bubble-out {
+  background-color: #9a7b1c;
+  color: #ffffff !important;
+}
+
+.light-theme .ec-chat-bubble-out p,
+.light-theme .ec-chat-bubble-out span {
+  color: #ffffff !important;
+}
+
+.light-theme .ec-chat-bubble-out .ec-bubble-meta {
+  color: rgba(255, 255, 255, 0.84) !important;
+}
+
 .light-theme .text-\[\#00ff41\] {
   color: #15803d !important; /* Verde escuro (green-700) de alto contraste */
 }

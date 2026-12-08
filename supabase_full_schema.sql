@@ -238,6 +238,11 @@ CREATE TABLE IF NOT EXISTS public.chat_rooms (
   coach_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   rating integer CHECK (rating IS NULL OR (rating >= 1 AND rating <= 5)),
   rating_feedback text,
+  is_pinned boolean NOT NULL DEFAULT false,
+  is_muted boolean NOT NULL DEFAULT false,
+  is_blocked boolean NOT NULL DEFAULT false,
+  conversation_tag text,
+  private_note text,
   CONSTRAINT unique_student_coach UNIQUE (student_id, coach_id)
 );
 
