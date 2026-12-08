@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: BRANDING.name,
   description: BRANDING.description,
   manifest: '/manifest.json',
-  metadataBase: new URL('https://elitecoachcrm.com.br'),
+  metadataBase: new URL(BRANDING.appUrl),
   icons: {
     icon: '/favicon.png',
     apple: '/icon-192.png',
@@ -24,14 +24,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: BRANDING.name,
     description: BRANDING.description,
-    url: 'https://elitecoachcrm.com.br',
+    url: BRANDING.appUrl,
     siteName: BRANDING.name,
     images: [
       {
-        url: '/logo.png',
-        width: 512,
-        height: 512,
-        alt: BRANDING.name,
+        url: '/og-banner.jpg',
+        width: 1200,
+        height: 630,
+        alt: `${BRANDING.name} — Gestão de Alta Performance`,
       }
     ],
     locale: 'pt_BR',
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: BRANDING.name,
     description: BRANDING.description,
-    images: ['/logo.png'],
+    images: ['/og-banner.jpg'],
   },
   robots: {
     index: true,

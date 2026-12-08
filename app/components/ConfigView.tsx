@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, Users, Settings, CheckCircle2, X, RotateCcw, Share2, Eye, EyeOff, Copy, HelpCircle, Info, Database, Trash2, Sparkles, Download } from 'lucide-react';
+import { Zap, Users, Settings, CheckCircle2, X, RotateCcw, Share2, Eye, EyeOff, Copy, HelpCircle, Info, Database, Trash2, Sparkles, Download, MessageCircle } from 'lucide-react';
 import CustomAlertModal from './CustomAlertModal';
 import { generatePDFAndShare } from '../utils/pdf';
 import { User, ProfileConfig, HistoryEntry } from '../types';
@@ -9,6 +9,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { clearDemoData, DemoCounts, getDemoCounts, seedDemoData } from '../utils/demoSeed';
 import { exportFullBackupJson } from '../utils/backupExport';
 import { uploadOptimizedImage } from '../utils/mediaUpload';
+import { BRANDING, getCanonicalAppUrl } from '../config/branding';
 
 interface ConfigViewProps {
   currentUser: User | null;
@@ -66,23 +67,48 @@ export default function ConfigView({ currentUser, onUserUpdate, brandSettings, f
   const [showTokenGuide, setShowTokenGuide] = useState<boolean>(false);
   const [showChatIdGuide, setShowChatIdGuide] = useState<boolean>(false);
 
-  const handleCopyCredentials = (u: User) => {
+  const buildCredentialsMessage = (u: User) => {
     const isLast = lastCreatedUser && lastCreatedUser.username === (u.username || u.email);
     const passwordToShow = isLast ? lastCreatedUser.password : '********';
-    
-    const text = `Elite Coach - Credenciais de Acesso\n` +
-      `Nome: ${u.name}\n` +
-      `Perfil: ${u.role}\n` +
-      `Usuário/E-mail: ${u.username || u.email}\n` +
-      `Senha: ${passwordToShow}\n` +
-      `Link de Acesso: ${window.location.origin}`;
+    const loginIdentifier = u.username || u.email;
+    const portalUrl = getCanonicalAppUrl();
+    const brandTitle = (brandSettings?.name || BRANDING.name).toUpperCase();
+
+    return [
+      `🏆 *${brandTitle} — Acesso Liberado*`,
+      `_Gestão de Alta Performance & Treinos Inteligentes_`,
+      ``,
+      `Olá, *${u.name}*! 👋`,
+      `Suas credenciais de acesso ao portal já estão prontas:`,
+      ``,
+      `━━━━━━━━━━━━━━━━━━━━`,
+      `👤 *Nome:* ${u.name}`,
+      `🛡️ *Perfil:* ${u.role}`,
+      `📧 *Usuário / E-mail:* \`${loginIdentifier}\``,
+      `🔑 *Senha:* \`${passwordToShow}\``,
+      `━━━━━━━━━━━━━━━━━━━━`,
+      ``,
+      `🌐 *Acesse o Portal Oficial:*`,
+      `${portalUrl}`,
+      ``,
+      `💡 _Dica: toque sobre o usuário ou senha acima para copiar rapidamente. Recomendamos salvar o link na tela inicial do celular (PWA)._`,
+    ].join('\n');
+  };
+
+  const handleCopyCredentials = (u: User) => {
+    const text = buildCredentialsMessage(u);
 
     navigator.clipboard.writeText(text).then(() => {
-      showCustomAlert('Sucesso', 'Credenciais copiadas com sucesso!', 'success');
+      showCustomAlert('Sucesso', 'Credenciais formatadas copiadas! Já estão prontas para colar no WhatsApp.', 'success');
     }).catch(err => {
       console.error('Could not copy text: ', err);
       showCustomAlert('Erro', 'Não foi possível copiar automaticamente.', 'error');
     });
+  };
+
+  const handleShareCredentialsWhatsApp = (u: User) => {
+    const text = buildCredentialsMessage(u);
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   const [botToken, setBotToken] = useState<string>('');
@@ -1705,8 +1731,18 @@ export default function ConfigView({ currentUser, onUserUpdate, brandSettings, f
                             ) : (
                               <>
                                  <button 
+                                   type="button"
+                                   onClick={() => handleShareCredentialsWhatsApp(u)} 
+                                   className="text-emerald-400 hover:text-emerald-300 transition-colors uppercase text-xs font-bold tracking-wider flex items-center"
+                                   title="Enviar credenciais direto no WhatsApp"
+                                 >
+                                   <MessageCircle className="w-3.5 h-3.5 mr-1" /> WhatsApp
+                                 </button>
+                                 <button 
+                                   type="button"
                                    onClick={() => handleCopyCredentials(u)} 
                                    className="text-[#dfbf80] hover:text-[#dfbf80]/80 transition-colors uppercase text-xs font-bold tracking-wider flex items-center"
+                                   title="Copiar credenciais formatadas"
                                  >
                                    <Copy className="w-3.5 h-3.5 mr-1" /> Copiar
                                  </button>
@@ -1785,6 +1821,20 @@ export default function ConfigView({ currentUser, onUserUpdate, brandSettings, f
                        </>
                      ) : (
                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleShareCredentialsWhatsApp(u)}
+                            className="text-emerald-400 hover:text-emerald-300 transition-colors uppercase text-xs font-bold tracking-wider flex items-center"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5 mr-1" /> WhatsApp
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCredentials(u)}
+                            className="text-[#dfbf80] hover:text-[#dfbf80]/80 transition-colors uppercase text-xs font-bold tracking-wider flex items-center"
+                          >
+                            <Copy className="w-3.5 h-3.5 mr-1" /> Copiar
+                          </button>
                           <button onClick={() => startEdit(u)} className="text-[#d4af37] hover:text-[#d4af37]/80 transition-colors uppercase text-xs font-bold tracking-wider">Editar</button>
                           {u.unremovable || u.role === 'Desenvolvedor' ? (
                              <span className="text-xs text-zinc-600 italic">Protegido</span>

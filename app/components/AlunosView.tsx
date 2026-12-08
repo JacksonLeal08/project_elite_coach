@@ -5,6 +5,7 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, L
 import { Student, User, Anamnesis, StudentGoal } from '../types';
 import { supabase } from '../utils/supabase';
 import { uploadOptimizedImage } from '../utils/mediaUpload';
+import { getCanonicalAppUrl } from '../config/branding';
 import { exportAnamnesisPDF, exportPosturePDF, exportEvolutionPDF, exportFrequencyPDF } from '../utils/pdf';
 import { queueOfflineOperation, runOfflineSync } from '../utils/offline';
 import CustomAlertModal from './CustomAlertModal';
@@ -2705,13 +2706,13 @@ export default function AlunosView({
                     <input 
                       type="text" 
                       readOnly 
-                      value={selectedStudent.share_token ? `${window.location.origin}/?student_token=${selectedStudent.share_token}` : 'Carregando link...'} 
+                      value={selectedStudent.share_token ? `${getCanonicalAppUrl()}/?student_token=${selectedStudent.share_token}` : 'Carregando link...'} 
                       className="flex-1 bg-surface border border-surface-highest rounded px-3 py-2 text-xs text-zinc-300 font-mono select-all outline-none"
                     />
                     <button
                       onClick={() => {
                         if (!selectedStudent.share_token) return;
-                        const url = `${window.location.origin}/?student_token=${selectedStudent.share_token}`;
+                        const url = `${getCanonicalAppUrl()}/?student_token=${selectedStudent.share_token}`;
                         navigator.clipboard.writeText(url);
                         showCustomAlert('Link Copiado', 'O link de acompanhamento público do aluno foi copiado para a área de transferência!', 'success');
                       }}
@@ -2722,7 +2723,7 @@ export default function AlunosView({
                     <button
                       onClick={() => {
                         if (!selectedStudent.share_token) return;
-                        const url = `${window.location.origin}/?student_token=${selectedStudent.share_token}`;
+                        const url = `${getCanonicalAppUrl()}/?student_token=${selectedStudent.share_token}`;
                         const text = `Olá *${selectedStudent.name}*! Acompanhe toda a sua evolução física, metas, gráficos e laudos posturais diretamente pelo seu portal de aluno exclusivo:\n\n🔗 ${url}\n\nFoco nos treinos! 🏆`;
                         window.open(`https://wa.me/${selectedStudent.phone_number || ''}?text=${encodeURIComponent(text)}`, '_blank');
                       }}
