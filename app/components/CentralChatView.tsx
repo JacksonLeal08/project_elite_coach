@@ -332,13 +332,13 @@ export default function CentralChatView({
       try {
         const [workoutsRes, financeRes] = await Promise.all([
           supabase
-            .from('workouts')
-            .select('title')
+            .from('workout_protocols')
+            .select('objective, split')
             .eq('student_id', selectedStudent.id)
             .order('created_at', { ascending: false })
             .limit(1),
           supabase
-            .from('financial_records')
+            .from('payments')
             .select('status, plan_name')
             .eq('student_id', selectedStudent.id)
             .order('due_date', { ascending: false })
@@ -347,7 +347,10 @@ export default function CentralChatView({
 
         if (!active) return;
 
-        const latestWorkoutTitle = workoutsRes.data?.[0]?.title || 'Sem treino ativo';
+        const protocol = workoutsRes.data?.[0];
+        const latestWorkoutTitle = protocol
+          ? [protocol.objective, protocol.split].filter(Boolean).join(' • ') || 'Protocolo ativo'
+          : 'Sem treino ativo';
         const fin = financeRes.data?.[0];
         const financialStatus = fin
           ? `${fin.plan_name || 'Plano'} • ${fin.status || 'Ativo'}`
