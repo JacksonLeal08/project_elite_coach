@@ -1400,6 +1400,13 @@ export default function AlunosView({
 
   const handleAddStudentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (wizardStep < 3) {
+      if (wizardStep === 0 && !newStudent.name) {
+        return showCustomAlert('Aviso', 'Nome do Aluno é obrigatório!', 'warning');
+      }
+      setWizardStep((prev) => Math.min(3, prev + 1));
+      return;
+    }
     if (!newStudent.name || !newStudent.goal) {
       return showCustomAlert('Aviso', 'Preencha os campos obrigatórios!', 'warning');
     }
@@ -1576,6 +1583,13 @@ export default function AlunosView({
 
   const handleEditStudentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (editWizardStep < 3) {
+      if (editWizardStep === 0 && !editStudent.name) {
+        return showCustomAlert('Aviso', 'Nome do Aluno é obrigatório!', 'warning');
+      }
+      setEditWizardStep((prev) => Math.min(3, prev + 1));
+      return;
+    }
     if (!editStudent.name || !editStudent.goal) {
       return showCustomAlert('Aviso', 'Preencha os campos obrigatórios!', 'warning');
     }
@@ -4026,12 +4040,15 @@ export default function AlunosView({
                     
                     {editWizardStep < 3 ? (
                       <button
+                        key="edit-wizard-next"
                         type="button"
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
                           if (editWizardStep === 0 && !editStudent.name) {
                             return showCustomAlert('Aviso', 'Nome do Aluno é obrigatório!', 'warning');
                           }
-                          setEditWizardStep(editWizardStep + 1);
+                          setEditWizardStep((prev) => Math.min(3, prev + 1));
                         }}
                         className="flex-1 py-2.5 bg-primary text-black font-bold uppercase tracking-wider text-[10px] rounded-lg hover:bg-primary-dim transition-all duration-200 active:scale-95 flex items-center justify-center gap-1"
                       >
@@ -4039,6 +4056,7 @@ export default function AlunosView({
                       </button>
                     ) : (
                       <button
+                        key="edit-wizard-submit"
                         type="submit"
                         className="flex-1 py-2.5 bg-gradient-to-r from-primary to-primary-dim text-black font-bold uppercase tracking-wider text-[10px] rounded-lg hover:scale-102 transition-all duration-200 active:scale-95 shadow-[0_0_15px_rgba(212,175,55,0.2)]"
                       >
@@ -4633,12 +4651,15 @@ export default function AlunosView({
                 
                 {wizardStep < 3 ? (
                   <button
+                    key="add-wizard-next"
                     type="button"
-                    onClick={() => {
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
                       if (wizardStep === 0 && !newStudent.name) {
                         return showCustomAlert('Aviso', 'Nome do Aluno é obrigatório!', 'warning');
                       }
-                      setWizardStep(wizardStep + 1);
+                      setWizardStep((prev) => Math.min(3, prev + 1));
                     }}
                     className="flex-1 py-2.5 bg-primary text-black font-bold uppercase tracking-wider text-[10px] rounded-lg hover:bg-primary-dim transition-all duration-200 active:scale-95 flex items-center justify-center gap-1"
                   >
@@ -4646,6 +4667,7 @@ export default function AlunosView({
                   </button>
                 ) : (
                   <button
+                    key="add-wizard-submit"
                     type="submit"
                     className="flex-1 py-2.5 bg-gradient-to-r from-primary to-primary-dim text-black font-bold uppercase tracking-wider text-[10px] rounded-lg hover:scale-102 transition-all duration-200 active:scale-95 shadow-[0_0_15px_rgba(212,175,55,0.2)]"
                   >
